@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect, useRef } from "grok/canvas";
 import type { CSSProperties, ChangeEvent, ReactNode } from "grok/canvas";
-import { pluck, playPhrase, stopAll, setInstrument, startDrone, stopDrone, INSTRUMENTS } from "../../shared/audio";
-import type { InstrumentId } from "../../shared/audio";
+import { pluck, playPhrase, stopAll, setInstrument, getLength, setLength, LENGTHS, startDrone, stopDrone, INSTRUMENTS } from "../../shared/audio";
+import type { InstrumentId, LengthId } from "../../shared/audio";
 import { SITE_ROOT } from "../../shared/site-root";
 import Tutorial from "../../shared/Tutorial";
 import type { TutStep } from "../../shared/Tutorial";
@@ -487,6 +487,7 @@ export default function App() {
   const [jump, setJump] = useState<number>(0);
   const [full, setFull] = useState<boolean>(false);
   const [sound, setSound] = useState<InstrumentId>("nylon");
+  const [soundLen, setSoundLen] = useState<LengthId>(getLength());
   const [playing, setPlaying] = useState<boolean>(false);
   const [droneOn, setDroneOn] = useState<boolean>(false);
   // Spotlight: tapping a note name in a statement dims the whole page except that note (a degree 0-11), for a moment.
@@ -1080,6 +1081,11 @@ export default function App() {
                 <Field label="Sound">
                   <select id="nine-sound" value={sound} onChange={(e: ChangeEvent<HTMLSelectElement>) => { const id = e.target.value as InstrumentId; setSound(id); setInstrument(id); }} style={{ height: CH, width: "100%", boxSizing: "border-box", fontFamily: SANS, fontSize: CFS, fontWeight: 500, color: INK, backgroundColor: PAGE, border: BORDER, borderRadius: RAD, padding: "0 26px 0 12px", lineHeight: "18px", colorScheme: "only light", cursor: "pointer", backgroundImage: "linear-gradient(45deg, transparent 50%, #4d3533 50%), linear-gradient(135deg, #4d3533 50%, transparent 50%)", backgroundPosition: "calc(100% - 15px) 50%, calc(100% - 10px) 50%", backgroundSize: "5px 5px, 5px 5px", backgroundRepeat: "no-repeat" }}>
                     {INSTRUMENTS.map((i: { id: InstrumentId; label: string }) => <option key={i.id} value={i.id} style={{ color: INK, backgroundColor: PAGE }}>{i.label}</option>)}
+                  </select>
+                </Field>
+                <Field label="Sound length">
+                  <select id="nine-length" value={soundLen} onChange={(e: ChangeEvent<HTMLSelectElement>) => { const id = e.target.value as LengthId; setSoundLen(id); setLength(id); }} style={{ height: CH, width: "100%", boxSizing: "border-box", fontFamily: SANS, fontSize: CFS, fontWeight: 500, color: INK, backgroundColor: PAGE, border: BORDER, borderRadius: RAD, padding: "0 26px 0 12px", lineHeight: "18px", colorScheme: "only light", cursor: "pointer", backgroundImage: "linear-gradient(45deg, transparent 50%, #4d3533 50%), linear-gradient(135deg, #4d3533 50%, transparent 50%)", backgroundPosition: "calc(100% - 15px) 50%, calc(100% - 10px) 50%", backgroundSize: "5px 5px, 5px 5px", backgroundRepeat: "no-repeat" }}>
+                    {LENGTHS.map((l: { id: LengthId; label: string }) => <option key={l.id} value={l.id} style={{ color: INK, backgroundColor: PAGE }}>{`${l.label} sound`}</option>)}
                   </select>
                 </Field>
                 <button type="button" className="nine-btn" id="nine-drone" aria-pressed={droneOn} style={btn(droneOn, false)} onClick={toggleDrone}>{droneOn ? `\u25a0 Drone on ${flat(keyId)}` : `\u25b6 Drone on ${flat(keyId)}`}</button>

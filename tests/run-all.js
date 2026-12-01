@@ -11,7 +11,7 @@ const TESTS = [
   // theory and static checks (no browser)
   'walk', 'drop2-theory', 'drop3-theory', 'notation', 'metadata', 'fonts',
   // browser checks, roughly slowest first so the long ones start early
-  'sus', 'title-stable', 'no-scroll', 'nav-stable', 'pinned-tutorial', 'space-play', 'desktop-align',
+  'sus', 'title-stable', 'no-scroll', 'nav-stable', 'pinned-tutorial', 'space-play', 'sound-length', 'desktop-align',
   'circles', 'tutorial', 'fit', 'full', 'persist', 'subpath', 'labels2', 'share', 'wrap', 'names', 'drone', 'drone-drop',
 ];
 const SKIPPED = { drop2: 'known flaky puppeteer "detached Frame" crash (skipped on purpose)', 'drop2-debug': 'scratch copy of drop2' };

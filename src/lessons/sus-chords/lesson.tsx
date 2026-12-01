@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "grok/canvas";
 import type { CSSProperties, ChangeEvent, ReactNode } from "grok/canvas";
-import { pluck, playPhrase, stopAll, setInstrument, startDrone, stopDrone, INSTRUMENTS } from "../../shared/audio";
-import type { InstrumentId } from "../../shared/audio";
+import { pluck, playPhrase, stopAll, setInstrument, getLength, setLength, LENGTHS, startDrone, stopDrone, INSTRUMENTS } from "../../shared/audio";
+import type { InstrumentId, LengthId } from "../../shared/audio";
 import { SITE_ROOT } from "../../shared/site-root";
 import Tutorial from "../../shared/Tutorial";
 import type { TutStep } from "../../shared/Tutorial";
@@ -102,6 +102,7 @@ function App() {
   const [helpOpen, setHelpOpen] = useState<boolean>(false);
   const [tut, setTut] = useState<boolean>(false);
   const [sound, setSound] = useState<InstrumentId>("nylon");
+  const [soundLen, setSoundLen] = useState<LengthId>(getLength());
   const [playing, setPlaying] = useState<boolean>(false);
   const [droneOn, setDroneOn] = useState<boolean>(false);
   const [walkSet, setWalkSet] = useState<number>(2);
@@ -487,6 +488,9 @@ const css = ":root,html,body{color-scheme:only light!important;background:#fdfcf
               </div>
               <select id="drop-sound" aria-label="Sound" value={sound} onChange={(e: ChangeEvent<HTMLSelectElement>) => { const id = e.target.value as InstrumentId; setSound(id); setInstrument(id); }} style={selectStyle}>
                 {INSTRUMENTS.map((i: { id: InstrumentId; label: string }) => <option key={i.id} value={i.id} style={{ color: INK, backgroundColor: PAGE }}>{i.label}</option>)}
+              </select>
+              <select id="drop-length" aria-label="Sound length" value={soundLen} onChange={(e: ChangeEvent<HTMLSelectElement>) => { const id = e.target.value as LengthId; setSoundLen(id); setLength(id); }} style={selectStyle}>
+                {LENGTHS.map((l: { id: LengthId; label: string }) => <option key={l.id} value={l.id} style={{ color: INK, backgroundColor: PAGE }}>{`${l.label} sound`}</option>)}
               </select>
               <button type="button" className="drop-btn" id="drop-drone" aria-pressed={droneOn} style={btn(droneOn, false)} onClick={toggleDrone}>{droneOn ? `■ Drone on ${flat(keyId)}` : `▶ Drone on ${flat(keyId)}`}</button>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, backgroundColor: PAGE }}>

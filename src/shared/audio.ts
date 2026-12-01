@@ -175,8 +175,23 @@ export async function pluck(midi: number, vel = 0.75, hold = 0): Promise<void> {
   start(c, b, c.currentTime + 0.01, vel, hold);
 }
 
-// How long a strummed chord rings before it is let go (then a 0.4 s release): about half of what the recorded notes would ring on their own.
-const STRUM_HOLD = 0.3;
+// How long the "Hear it" sound lasts. `hold` is how long a strummed chord (and the bass note under a phrase) rings before it is let go, then a 0.4 s
+// release; 0 lets the recorded note ring out on its own. `step` is the time between the notes of an arpeggio.
+export type LengthId = "short" | "medium" | "full";
+export const LENGTHS: { id: LengthId; label: string; hold: number; step: number }[] = [
+  { id: "short", label: "Short", hold: 0.3, step: 0.13 },
+  { id: "medium", label: "Medium", hold: 0.55, step: 0.2 },
+  { id: "full", label: "Full", hold: 0, step: 0.26 },
+];
+const LENGTH_KEY = "agt-sound-length";
+let length: LengthId = "medium";
+try { const saved = window.localStorage.getItem(LENGTH_KEY); if (LENGTHS.some((l) => l.id === saved)) length = saved as LengthId; } catch { /* private mode: the default stays */ }
+export function getLength(): LengthId { return length; }
+export function setLength(id: LengthId): void {
+  length = id;
+  try { window.localStorage.setItem(LENGTH_KEY, id); } catch { /* private mode: it lasts until the page closes */ }
+}
+const lengthNow = (): { hold: number; step: number } => LENGTHS.find((l) => l.id === length) ?? LENGTHS[1];
 
 /**
  * A phrase: an optional bass note that rings underneath, then the notes either one after another (arpeggio) or strummed
@@ -195,16 +210,17 @@ export async function playPhrase(opts: { bass?: number; notes: number[]; style: 
   if (mine !== epoch) return; // stopped (or replaced) while the samples were decoding
   const t0 = c.currentTime + 0.03;
   let t = 0;
-  if (bass !== undefined) { start(c, bufs.get(bass) as AudioBuffer, t0, 0.7, STRUM_HOLD); t = 0.12; }
-  const dur = style === "strum" ? 0.038 : 0.13;
+  if (bass !== undefined) { start(c, bufs.get(bass) as AudioBuffer, t0, 0.7, lengthNow().hold); t = 0.12; }
+  const { hold, step } = lengthNow();
+  const dur = style === "strum" ? 0.038 : step;
   sorted.forEach((m: number, i: number) => {
     const at = t + i * dur;
-    start(c, bufs.get(m) as AudioBuffer, t0 + at, style === "strum" ? 0.7 : 0.8, style === "strum" ? STRUM_HOLD : dur * 0.95);
+    start(c, bufs.get(m) as AudioBuffer, t0 + at, style === "strum" ? 0.7 : 0.8, style === "strum" ? hold : dur * 0.95);
     if (onNote) timers.push(window.setTimeout(() => onNote(m), Math.max(0, (t0 - c.currentTime + at) * 1000)));
   });
   await new Promise<void>((res: () => void) => {
     resolvers.push(res);
-    timers.push(window.setTimeout(res, (t0 - c.currentTime + t + sorted.length * dur + (style === "strum" ? 0.7 : 0.5)) * 1000));
+    timers.push(window.setTimeout(res, (t0 - c.currentTime + t + sorted.length * dur + (style === "strum" ? (hold > 0 ? hold + 0.4 : 1.4) : 0.5)) * 1000));
   });
 }
 
