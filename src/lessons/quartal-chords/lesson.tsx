@@ -77,7 +77,7 @@ function App() {
   const [droneOn, setDroneOn] = useState<boolean>(false);
   const [exSet, setExSet] = useState<number>(HOME_SET);
   const [exPos, setExPos] = useState<number>(0);
-  const [exBass, setExBass] = useState<number>(-1);
+  const [exBass, setExBass] = useState<number>(0);
   const [nmShape, setNmShape] = useState<number>(0);
   const [landedKey, setLandedKey] = useState<string>("");
   const tutFrom = useRef<{ card: number; beat: number }>({ card: 0, beat: 0 });
@@ -164,7 +164,7 @@ function App() {
   const sbi = Math.max(0, bi - INTRO);
   const shown = card === STACK ? sbi : 4;
   const intervals = show === "intervals";
-  // The bass note picked (a degree of the mode, 0 to 6) in the Naming step and in Explore, or -1: then intervals count from the key.
+  // The bass note picked (a degree of the mode, 0 to 6) in the Naming step and in Explore (the key's own note to start), or -1 for none (intro beats).
   const bassD = card === NAMING ? bi - 1 : card === EXPLORE ? exBass : -1;
 
   // The voices on the board, kept by voice, so a changed fret slides along its string and the rest stay.
@@ -293,9 +293,9 @@ function App() {
 
   type Say = { text: ReactNode; sub: string };
   const stackSay: Say[] = [
-    { text: <>Most chords stack 3rds. Quartal chords stack 4ths, and that makes them ambiguous: with no 3rd, they are neither major nor minor. They are the open, modal sound of jazz like Bill Evans on So What, and they work well as chord stabs in a vamp.</>, sub: "" },
-    { text: <>Because they are ambiguous, one shape fits over many bass notes, and the same four notes can take many names. Here we play them in {I} Dorian, but any shape can sit over any note of the scale. We will see that in Naming.</>, sub: "" },
-    { text: <>To build them, start with the scale, {I} Dorian: {list(scaleNames)}, in one position with the root in red. Every chord is stacked from inside it.</>, sub: "one shape of the scale" },
+    { text: <>Most chords stack 3rds. Quartal chords stack 4ths: no 3rd, so neither major nor minor. That open, modal sound is jazz like Bill Evans on So What, and it works well as chord stabs in a vamp.</>, sub: "" },
+    { text: <>Being ambiguous, one shape fits over many bass notes and takes many names. We play them in {I} Dorian, but any shape can sit over any note of the scale (see Naming).</>, sub: "" },
+    { text: <>To build them, start with the scale, {I} Dorian: {list(scaleNames)}, in one position, the root in red. Every chord is stacked inside it.</>, sub: "one shape of the scale" },
     { text: <>Now pick the chord out of it, with the rest greyed out. Start on the {ip("♭7")}, {np(home.names[0])}.</>, sub: "the 7th degree" },
     { text: <>Stack a 4th within the scale: from the {ip(ivLabel(k, home.pitches[0]))} count up three more notes, {list(counted(0))}. That lands on {np(home.names[1])}.</>, sub: "count up three notes" },
     { text: <>Again from the {ip(ivLabel(k, home.pitches[1]))}: {list(counted(1))}, so {np(home.names[2])}. Counted this way it is a 4th again, but here it is a tritone, the one in the mode.</>, sub: "a tritone" },
@@ -320,7 +320,7 @@ function App() {
     return { text: lines[i], sub: VS[i].kind === "pass" ? `between shapes ${shapeNo(CHR.from)} and ${shapeNo(CHR.to)}` : "" };
   };
   const namingSay = (i: number): Say => {
-    if (i === 0) return { text: <>The names barely matter when you play these as chord stabs in a vamp: you play the shape. But if you need one, {list(g.names)} has no single name. A chord is named from its lowest note, so the note under it decides it. Put each note of the mode in the bass and the same shape changes name. That is the ambiguity: nothing says which of them is the root.</>, sub: "" };
+    if (i === 0) return { text: <>In a vamp you play the shape, so the names barely matter. But a chord is named from its lowest note: put each note of the mode in the bass and the same shape changes name. That is the ambiguity.</>, sub: "" };
     const d = i - 1;
     const bassPc = scalePitch(k, d) % 12;
     const rels = g.pitches.filter((p: number) => p % 12 !== bassPc).map((p: number) => ivLabel({ ...k, pc: bassPc }, p));
@@ -332,7 +332,7 @@ function App() {
     { head: "Walk the neck.", beats: W.slice(1).map((_: Grip, n: number) => walkSay(n)) },
     { head: `Over ${I}.`, beats: VS.map((_: unknown, i: number) => vampSay(i)) },
     { head: "Naming.", beats: [0, 1, 2, 3, 4, 5, 6, 7].map((i: number) => namingSay(i)) },
-    { head: "Explore.", beats: [{ text: <>Pick the strings, then walk the chords up the neck with the arrows.</>, sub: "" }] },
+    { head: "Explore.", beats: [{ text: <>Pick strings, shape and bass; the arrows walk the neck.</>, sub: "" }] },
   ];
   const sc = SCRIPT[card];
   const cb: Say = sc.beats[Math.min(bi, sc.beats.length - 1)];
@@ -424,7 +424,7 @@ function App() {
           <div key={`card${card}-${bi}`} style={{ gridArea: "1 / 1", alignSelf: "start", display: "flex", flexDirection: "column", gap: 4, animation: `${dir > 0 ? "drop-r" : "drop-l"} 340ms ${EASE} both`, backgroundColor: PAGE }}>
             {beatDots}{head(sc.head)}{line(cb.text)}
           </div>
-          {onExplore ? null : SCRIPT.flatMap((st, ci: number) => st.head === "Explore." ? [] : st.beats.map((b, i: number) => <div key={`${ci}-${i}`} aria-hidden="true" style={{ gridArea: "1 / 1", alignSelf: "start", visibility: "hidden", display: "flex", flexDirection: "column", gap: 4 }}>{beatDots}{head(st.head)}{line(b.text)}</div>))}
+          {onExplore ? null : SCRIPT.flatMap((st, ci: number) => ci !== card ? [] : st.beats.map((b, i: number) => <div key={`${ci}-${i}`} aria-hidden="true" style={{ gridArea: "1 / 1", alignSelf: "start", visibility: "hidden", display: "flex", flexDirection: "column", gap: 4 }}>{beatDots}{head(st.head)}{line(b.text)}</div>))}
         </div>
 
         {card === NAMING ? (
@@ -444,14 +444,14 @@ function App() {
         {onExplore ? (
           <div id="drop-ex-shapes" style={{ height: 36, display: "flex", alignItems: "center", gap: 8, backgroundColor: PAGE }}>
             <div style={{ minWidth: 0, flex: 1, backgroundColor: PAGE }}>
-              <Tabs label="Shape" options={[0, 1, 2, 3, 4, 5, 6].map((i: number) => ({ value: String(i), label: `Shape ${i + 1}` }))} value={String(shapeNo(g) - 1)} onChange={(x: string) => { const want = Number(x) + 1; let best = exPi; let bd = Infinity; exList.forEach((c: Grip, i: number) => { if (shapeNo(c) !== want) return; const dd = Math.abs(c.pitches[0] - g.pitches[0]); if (dd < bd) { bd = dd; best = i; } }); setExPos(best); }} size={11} height={36} />
+              <Tabs label="Shape" options={[0, 1, 2, 3, 4, 5, 6].map((i: number) => ({ value: String(i), label: `Shape ${i + 1}` }))} value={String(shapeNo(g) - 1)} onChange={(x: string) => { const want = Number(x) + 1; let best = exPi; let bd = Infinity; exList.forEach((c: Grip, i: number) => { if (shapeNo(c) !== want) return; const dd = Math.abs(c.pitches[0] - g.pitches[0]); if (dd < bd) { bd = dd; best = i; } }); setExPos(best); }} size={11} height={32} />
             </div>
           </div>
         ) : null}
         {onExplore ? (
           <div id="drop-ex-bass" style={{ height: 36, display: "flex", alignItems: "center", gap: 8, backgroundColor: PAGE }}>
             <div style={{ minWidth: 0, flex: 1, backgroundColor: PAGE }}>
-              <Tabs muse label="Bass note" options={[{ value: "-1", label: "Key" }, ...[0, 1, 2, 3, 4, 5, 6].map((d: number) => ({ value: String(d), label: noteOfStep(k, d) }))]} value={String(exBass)} onChange={(x: string) => setExBass(Number(x))} size={12} height={36} />
+              <Tabs muse label="Bass note" options={[0, 1, 2, 3, 4, 5, 6].map((d: number) => ({ value: String(d), label: noteOfStep(k, d) }))} value={String(exBass)} onChange={(x: string) => setExBass(Number(x))} size={12} height={36} />
             </div>
           </div>
         ) : null}
@@ -460,11 +460,13 @@ function App() {
             {setTabs(exSet, (n: number) => { setExPos(nearestIn(grips(k, n), exList[exPi])); setExSet(n); }, "drop-sets")}
           </div>
         ) : null}
-        <div style={{ height: 36, display: "flex", alignItems: "center", gap: 10, backgroundColor: PAGE }}>
-          <div style={{ flex: 1 }} />
-          {onExplore ? pill : null}
-          {settingsToggle}
-        </div>
+        {card === NAMING ? null : (
+          <div style={{ height: 36, display: "flex", alignItems: "center", gap: 10, backgroundColor: PAGE }}>
+            <div style={{ flex: 1 }} />
+            {onExplore ? pill : null}
+            {settingsToggle}
+          </div>
+        )}
 
         <div id="drop-settings" aria-hidden={!open} style={{ display: "grid", gridTemplateRows: open ? "1fr" : "0fr", opacity: open ? 1 : 0, marginTop: open ? 0 : -8, visibility: open ? "visible" : "hidden", transition: `grid-template-rows 280ms ${EASE}, margin-top 280ms ${EASE}, opacity 220ms ease, visibility 0s linear ${open ? 0 : 280}ms`, backgroundColor: PAGE }}>
           <div style={{ minHeight: 0, overflow: "hidden", backgroundColor: PAGE }}>
@@ -506,6 +508,7 @@ function App() {
             <div id="drop-name-title" style={{ fontFamily: REALBOOK, fontSize: name.length > 12 ? 26 : 32, fontWeight: 400, lineHeight: "34px", letterSpacing: 0, color: INK, backgroundColor: PAGE, minHeight: 34 }}>{titleNodes(name, 1)}</div>
             {onExplore ? null : <div id="drop-name-sub" style={{ marginTop: 2, fontFamily: SANS, fontSize: 13, fontWeight: 400, lineHeight: "16px", minHeight: 16, color: INK2, backgroundColor: PAGE }}>{nameSub}</div>}
           </div>
+          {card === NAMING ? <div style={{ position: "absolute", left: 0, top: 9, backgroundColor: PAGE }}>{settingsToggle}</div> : null}
           {iconBtn("drop-share-quick", "Share this diagram as an image", sharePng, (
             <svg width={18} height={18} viewBox="0 0 18 18" aria-hidden="true" style={{ display: "block" }}>
               <path d="M9 11.5 V2.5 M5.8 5.5 L9 2.3 L12.2 5.5 M3.5 9 V14.5 H14.5 V9" fill="none" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" style={{ stroke: INK }} />
