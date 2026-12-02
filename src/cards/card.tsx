@@ -5,11 +5,12 @@ import { DROP2, DROP3, instances, homeFor, viewVoices, windowFor, Q, chordName, 
 import type { DropType, VV } from "../shared/drop/theory";
 import { KEYS, titleNodes } from "../shared/notation";
 import { SUS7, leadPair, susName, windowFor as susWindow, frets as susFrets, strings as susStrings, tones as susTones } from "../lessons/sus-chords/theory";
+import { walk as quartalWalk, title as quartalTitle, ivLabel, windowFor as quartalWindow } from "../lessons/quartal-chords/theory";
 import { INK, INK2, PAGE, RED, SERIF, SANS, REALBOOK } from "../shared/ui";
 
 // The 1200x630 link-preview cards (Open Graph / Twitter). Drawn by the same Board and chord-name code as the lessons, and captured by
 // tests/make-share-cards.js; nothing here is a picture of its own.
-export interface CardSpec { kind: "catalog" | "lesson"; title: string; subtitle: string; chord: { drop?: "drop2" | "drop3"; set: number; inv: number; rootless?: boolean; sus?: boolean } }
+export interface CardSpec { kind: "catalog" | "lesson"; title: string; subtitle: string; chord: { drop?: "drop2" | "drop3"; set: number; inv: number; rootless?: boolean; sus?: boolean; quartal?: boolean } }
 
 // The 7sus4 card: D7sus4 over its 4th (G) on the highest four strings, in the key of A, the first chord of the lesson's pair.
 function buildSus() {
@@ -22,7 +23,16 @@ function buildSus() {
   return { name: susName(A, 5, p.a.inv), voices, wl: susWindow([...fr, ...susFrets(p.b)]), root: "A" };
 }
 
+// The quartal card: the first chord of the lesson (G C F♯ B, xx5577) in the key of A.
+function buildQuartal() {
+  const A = KEYS.find((x) => x.id === "A") ?? KEYS[0];
+  const g = quartalWalk(A)[0];
+  const voices: Voice[] = g.frets.map((f: number, j: number): Voice => ({ s: g.strings[j], f, fill: (g.pitches[j] - A.pc) % 12 === 0 ? RED : INK, label: ivLabel(A, g.pitches[j]), op: 1, halo: false }));
+  return { name: quartalTitle(g), voices, wl: quartalWindow(g.frets), root: "A" };
+}
+
 function build(spec: CardSpec) {
+  if (spec.chord.quartal) return buildQuartal();
   if (spec.chord.sus) return buildSus();
   const k = KEYS[0];
   const dt: DropType = spec.chord.drop === "drop3" ? DROP3 : DROP2;

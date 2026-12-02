@@ -175,13 +175,13 @@ export async function pluck(midi: number, vel = 0.75, hold = 0): Promise<void> {
   start(c, b, c.currentTime + 0.01, vel, hold);
 }
 
-// How long the "Hear it" sound lasts. `hold` is how long a strummed chord (and the bass note under a phrase) rings before it is let go, then a 0.4 s
+// How long the "Hear it" sound lasts. The label is how long one note really sounds: the hold plus the 0.4 s release (0.7 s, 0.95 s), or the whole 3.13 s recording. `hold` is how long a strummed chord (and the bass note under a phrase) rings before it is let go, then a 0.4 s
 // release; 0 lets the recorded note ring out on its own. `step` is the time between the notes of an arpeggio.
 export type LengthId = "short" | "medium" | "full";
 export const LENGTHS: { id: LengthId; label: string; hold: number; step: number }[] = [
-  { id: "short", label: "Short", hold: 0.3, step: 0.13 },
-  { id: "medium", label: "Medium", hold: 0.55, step: 0.2 },
-  { id: "full", label: "Full", hold: 0, step: 0.26 },
+  { id: "short", label: "0.7 s", hold: 0.3, step: 0.13 },
+  { id: "medium", label: "0.95 s", hold: 0.55, step: 0.2 },
+  { id: "full", label: "3.1 s (full)", hold: 0, step: 0.26 },
 ];
 const LENGTH_KEY = "agt-sound-length";
 let length: LengthId = "medium";

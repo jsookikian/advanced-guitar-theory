@@ -1,4 +1,4 @@
-# Sus Chords in A Dorian
+# Chord Study: Sus Voicings
 
 The third lesson of the Advanced Guitar Theory site. Source: `src/lessons/sus-chords/` (`lesson.tsx`, `theory.ts`, `main.tsx`); built page `lessons/sus-chords/index.html` + `app.js` (committed). It sits on the shared Drop 2 engine (`src/shared/drop/theory.ts`, `Board.tsx`) and reuses `ui`, `notation`, `pip`, `Tutorial`, `share` and `audio`. All text and diagrams are our own.
 

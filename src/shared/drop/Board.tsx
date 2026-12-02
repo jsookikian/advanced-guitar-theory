@@ -4,12 +4,14 @@ import { STR_NAMES, MAXF } from "./theory";
 
 // The same fretboard as the first lesson (a seven-fret window, string names on the left, the nut at fret 0), drawn for one Drop 2 chord.
 // The four voices are kept by voice, not by position, so when a note changes only its dot slides and re-labels; the others stay where they are.
+// A faint dot drawn under the voices (the scale behind a chord). Keyed by position, so it fades in where it is and never slides.
+export interface BackDot { s: number; f: number; fill: string; label: string; dashed?: boolean }
 export interface Voice { s: number; f: number; fill: string; label: string; op: number; halo: boolean; ghost?: { s: number; f: number }; alt?: string; dashed?: boolean }
 
 const FRET_LABELS = [3, 5, 7, 9, 12, 15, 17, 19, 21];
 
-export default function Board(props: { voices: Voice[]; wl: number; lefty: boolean; onPlay: (s: number, f: number) => void }) {
-  const { voices, wl, lefty, onPlay } = props;
+export default function Board(props: { voices: Voice[]; wl: number; lefty: boolean; onPlay: (s: number, f: number) => void; backdrop?: BackDot[] }) {
+  const { voices, wl, lefty, onPlay, backdrop } = props;
   const sg = 28;
   const lab = 26;
   const top = 20;
@@ -46,6 +48,12 @@ export default function Board(props: { voices: Voice[]; wl: number; lefty: boole
           {[0, 1, 2, 3, 4, 5].map((s: number) => <line key={`s${s}`} x1={lx(-openW)} x2={lx(MAXF * cw)} y1={Y(s)} y2={Y(s)} style={{ stroke: INK }} strokeWidth={1} opacity={0.5} />)}
           <line x1={0} x2={0} y1={Y(5) - 0.5} y2={Y(0) + 0.5} style={{ stroke: INK }} strokeWidth={5} />
           {frets.filter((f: number) => FRET_LABELS.includes(f)).map((f: number) => <text key={`n${f}`} x={gx(f)} y={Y(0) + 32} textAnchor="middle" fontSize={11} style={{ fill: INK2 }}>{f}</text>)}
+          {(backdrop ?? []).map((b: BackDot) => (
+            <g key={`bd${b.s}-${b.f}`} data-backdrop="1" aria-hidden="true" style={{ transform: `translate(${gx(b.f)}px, ${Y(b.s)}px)`, pointerEvents: "none", animation: "drop-lbl 360ms ease both" }}>
+              <circle r={r} strokeDasharray={b.dashed ? "3 2.4" : undefined} strokeWidth={b.dashed ? 2.2 : undefined} style={{ fill: b.dashed ? PAGE : b.fill, stroke: b.fill, opacity: b.dashed ? 0.9 : 0.2 }} />
+              <text y={(b.label.length > 2 ? 9.5 : 11.5) * 0.36} textAnchor="middle" fontSize={b.label.length > 2 ? 9.5 : 11.5} fontWeight={600} style={{ fill: b.dashed ? b.fill : PAGE, opacity: b.dashed ? 1 : 0.7 }}>{b.label}</text>
+            </g>
+          ))}
           {voices.filter((v: Voice) => v.ghost).map((v: Voice) => {
             const g = v.ghost as { s: number; f: number };
             return (

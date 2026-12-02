@@ -1,4 +1,4 @@
-// Settings has a Sound length choice in every lesson (Short / Medium / Full sound, Medium by default); the choice is remembered, and a longer setting keeps Hear it
+// Settings has a Sound length choice in every lesson (0.7 s / 0.95 s / 3.1 s note length, 0.95 s by default); the choice is remembered, and a longer setting keeps Hear it
 // pressed for longer than a shorter one.
 const { launch, open, frames, LESSONS, runner, all } = require('./helpers');
 (async () => {
@@ -10,7 +10,7 @@ const { launch, open, frames, LESSONS, runner, all } = require('./helpers');
     let r = await read();
     if (!r) { F(`${L.id}: no sound length select in Settings`); await pg.close(); return; }
     if (r.v !== 'medium') F(`${L.id}: default is ${r.v}, want medium`);
-    if (r.opts.join() !== 'short:Short sound,medium:Medium sound,full:Full sound') F(`${L.id}: options are ${r.opts.join()}`);
+    if (r.opts.join() !== 'short:Note length: 0.7 s,medium:Note length: 0.95 s,full:Note length: 3.1 s (full)') F(`${L.id}: options are ${r.opts.join()}`);
     // how long Hear it stays pressed at each length
     const held = async id => {
       await pg.select(sel, id);
@@ -21,7 +21,7 @@ const { launch, open, frames, LESSONS, runner, all } = require('./helpers');
       return Date.now() - t0;
     };
     const sh = await held('short'), fu = await held('full');
-    if (!(fu > sh + 100)) F(`${L.id}: Full sound (${fu} ms) is not longer than Short sound (${sh} ms)`);
+    if (!(fu > sh + 100)) F(`${L.id}: the 3.1 s setting (${fu} ms) is not longer than the 0.7 s setting (${sh} ms)`);
     // remembered: a fresh page opens on the last choice
     await pg.select(sel, 'short'); await frames(pg); await pg.close();
     const pg2 = await open(env.b, env.site, L.id, { w: 390, h: 700, hash: '#s2' });

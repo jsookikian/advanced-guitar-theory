@@ -60,7 +60,7 @@ export function simpleBass(note: string): string {
 // \u25b37, \u00b07, \u00f8, 9, 7, maj7, dim7, m6) is raised and smaller, as are flats and sharps. `titlePieces` cuts a name into those parts; the screen
 // and the share image both draw from it. Words after the chord ("Rootless", "Dominant Pentatonic") and a slash bass note stay on the line.
 export interface TitlePiece { t: string; scale: number; rise: number; after?: number }
-const QUALITY = "\\d+sus\\d*|maj\\d*|dim\\d*|m\\d*|\u00f8\\d*|\uE18F\\d*|[\uE18A\uE187]\\d+|-\\d*|\\d+";
+const QUALITY = "\\d+sus\\d*|sus\\d*|maj\\d*|dim\\d*|m\\d*|\u00f8\\d*|\uE18F\\d*|[\uE18A\uE187]\\d+|-\\d*|\\d+";
 const PAIR = /( = | \u2194 )/;
 export function titlePieces(text: string): TitlePiece[] {
   // Two readings of the same notes, "C-6 = A\u00f87": each side is set as its own chord name.
@@ -69,14 +69,16 @@ export function titlePieces(text: string): TitlePiece[] {
   // A slash chord gets a little extra air after the "/" (G-6/ E).
   const rest = (t: string): TitlePiece[] => t.split(/([\u266d\u266f]|\/)/).filter((x: string) => x !== "").map((x: string) => (x === "\u266d" || x === "\u266f" ? acc(x) : x === "/" ? { t: x, scale: 1, rise: 0, after: 0.34 } : { t: x, scale: 1, rise: 0 }));
   const m = new RegExp(`^([A-G])([\u266d\u266f]{0,2})(${QUALITY})?(.*)$`).exec(text);
-  if (!m || (!m[2] && !m[3])) return rest(text); // no accidental, quality or number after the letter: not a chord to set in pieces ("Arpeggio", "Drop 2", "C Mixolydian")
+  if (!m || (!m[2] && !m[3] && m[4][0] !== "(")) return rest(text); // no accidental, quality or number after the letter: not a chord to set in pieces ("Arpeggio", "Drop 2", "C Mixolydian")
   const out: TitlePiece[] = [{ t: m[1], scale: 1, rise: 0 }];
   if (m[2]) out.push(acc(m[2]));
   if (m[3]) out.push({ t: m[3], scale: 0.84, rise: 0.38 });
-  return [...out, ...rest(m[4])];
+  // Extensions in brackets after the quality, "(9,13)" or "(♭9,♭13)", are raised and smaller like the quality.
+  const tail = m[4].split(/(\([^)]*\))/).filter((x: string) => x !== "").flatMap((x: string): TitlePiece[] => (x[0] === "(" ? x.split(/([\u266d\u266f])/).filter((y: string) => y !== "").map((y: string): TitlePiece => (y === "\u266d" || y === "\u266f" ? { t: y, scale: 0.84, rise: 0.5 } : { t: y, scale: 0.84, rise: 0.38 })) : rest(x)));
+  return [...out, ...tail];
 }
 // Chord names inside running text (E-7, C9, G\u00f8) get the same lead-sheet treatment; `chordify` finds them in a string.
-const CHORD_IN_TEXT = new RegExp(`([A-G][\u266d\u266f]{0,2}(?:\\d+sus\\d*|maj\\d*|dim\\d*|m\\d*|\u00f8\\d*|\uE18F\\d*|[\uE18A\uE187-]\\d+|\\d+)(?:/[A-G][\u266d\u266f]{0,2})?(?![\\w\u266d\u266f]))`);
+const CHORD_IN_TEXT = new RegExp(`([A-G][\u266d\u266f]{0,2}(?:(?:\\d+sus\\d*|sus\\d*|maj\\d*|dim\\d*|m\\d*|\u00f8\\d*|\uE18F\\d*|[\uE18A\uE187-]\\d+|\\d+)(?:\\([^)]*\\))*|(?:\\([^)]*\\))+)(?:/[A-G][\u266d\u266f]{0,2})?(?![\\w\u266d\u266f]))`);
 export function chordify(text: string): ReactNode {
   return text.split(CHORD_IN_TEXT).map((part: string, i: number) => (i % 2 === 1 ? <span key={i} style={{ whiteSpace: "nowrap" }}>{titleNodes(part)}</span> : part));
 }

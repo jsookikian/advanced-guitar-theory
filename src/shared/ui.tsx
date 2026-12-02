@@ -15,7 +15,7 @@ export const SANS = "'KMR Melange Grotesk', -apple-system, 'Helvetica Neue', Ari
 export const EASE = "cubic-bezier(.45,.05,.25,1)";
 
 // Quiet tabs for pickers: no boxes, no fills; the chosen one is dark, bold and underlined, the rest are grey text on a hairline.
-export function Tabs(props: { options: { value: string; label: string }[]; value: string; onChange: (v: string) => void; weights?: number[]; className?: string; label: string; wrap?: boolean; size?: number; height?: number }) {
+export function Tabs(props: { options: { value: string; label: string }[]; value: string; onChange: (v: string) => void; weights?: number[]; className?: string; label: string; wrap?: boolean; size?: number; height?: number; muse?: boolean }) {
   const { options, value, onChange } = props;
   const w = props.weights && props.weights.length === options.length ? props.weights : options.map(() => 1);
   return (
@@ -23,7 +23,7 @@ export function Tabs(props: { options: { value: string; label: string }[]; value
       {options.map((o: { value: string; label: string }) => {
         const on = o.value === value;
         return (
-          <button key={o.value} type="button" role="radio" aria-checked={on} aria-label={spokenName(o.label)} onClick={() => onChange(o.value)} style={{ minWidth: 0, padding: 0, border: 0, borderRadius: 0, cursor: "pointer", fontFamily: SANS, fontSize: props.size ?? 13.5, fontWeight: on ? 700 : 400, lineHeight: props.wrap ? "15px" : "20px", whiteSpace: props.wrap ? "normal" : "nowrap", color: on ? INK : INK2, backgroundColor: PAGE, boxShadow: on ? `inset 0 -2px 0 ${INK}` : "none", transition: "color 200ms ease, box-shadow 200ms ease" }}>{titleNodes(o.label)}</button>
+          <button key={o.value} type="button" role="radio" aria-checked={on} aria-label={spokenName(o.label)} onClick={() => onChange(o.value)} style={{ minWidth: 0, padding: 0, border: 0, borderRadius: 0, cursor: "pointer", fontFamily: SANS, fontSize: props.size ?? 13.5, fontWeight: on ? 700 : 400, lineHeight: props.wrap ? "15px" : "20px", whiteSpace: props.wrap ? "normal" : "nowrap", color: on ? INK : INK2, backgroundColor: PAGE, boxShadow: on ? `inset 0 -2px 0 ${INK}` : "none", transition: "color 200ms ease, box-shadow 200ms ease" }}>{props.muse ? <span style={{ fontFamily: "'MuseJazz Text'", fontWeight: 400, fontSize: "1.1em", whiteSpace: "nowrap" }}>{o.label}</span> : titleNodes(o.label)}</button>
         );
       })}
     </div>

@@ -1,5 +1,5 @@
 {
-  "title": "Sus Chords in A Dorian",
+  "title": "Chord Study: Sus Voicings",
   "summary": "Turn dominant and minor 7 chords into 7sus4 chords, and use them together over a minor vamp.",
   "level": "Advanced",
   "order": 3,
@@ -19,7 +19,7 @@
     }
   ],
   "card": {
-    "title": "Sus Chords in A Dorian",
+    "title": "Chord Study: Sus Voicings",
     "subtitle": "Drop 2 voicings of 7sus4",
     "sus": true
   }

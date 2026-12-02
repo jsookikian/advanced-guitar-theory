@@ -1,0 +1,21 @@
+{
+  "title": "Chord Study: Quartal Voicings",
+  "summary": "Stack 4ths on the notes of the mode, walk the shapes up the neck with a chromatic step between, and play them over an A pedal.",
+  "level": "Advanced",
+  "order": 4,
+  "helpful": [
+    {
+      "topic": "the Dorian mode",
+      "why": "Every note in the lesson belongs to one mode, with A as the home note."
+    },
+    {
+      "topic": "perfect 4ths and the tritone",
+      "why": "A quartal chord is a stack of 4ths; in this mode all but one of them are perfect."
+    }
+  ],
+  "card": {
+    "title": "Chord Study: Quartal Voicings",
+    "subtitle": "Stacked 4ths on the top four strings",
+    "quartal": true
+  }
+}
