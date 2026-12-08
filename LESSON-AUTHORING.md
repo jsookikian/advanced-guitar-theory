@@ -96,6 +96,9 @@ Run from `tests/`, with the browser path set (the variable does not survive betw
 - Do not push or open PRs unless asked. Local commits are fine; name files in `git add` (a hook forbids `git add -A`). `rm` is denied.
 - Leave unrelated untracked files alone (fonts/Petaluma*, tests/fontprobe*.js, tests/live*.js, tests/mixo.js).
 - Forma: `forma redeploy` (after `forma login --server https://tryforma.com`) needs confirmation; use `--clean` when files moved. GitHub Pages redeploys on push to `main`.
+- Pushing to `main` and `forma redeploy` happen only when Jordan says so ("push", "deploy it all"); each is a separate yes. Commit the built `lessons/<id>/app.js` with the source, or the live site shows the old lesson.
+- After a push, GitHub Pages sends `cache-control: max-age=600`, so a phone can show the old `app.js` for ten minutes. Check what is live with `curl -s https://jsookikian.github.io/advanced-guitar-theory/lessons/<id>/app.js | grep -c "<a phrase from the new text>"`, and tell Jordan to hard-refresh, use a private tab or clear the site's data in Safari. "Still seeing the issue" is often this; ask for a fresh screenshot and which beat.
+- The local preview server also caches `app.js`: after a rebuild, `fetch('/lessons/<id>/app.js', {cache: 'reload'})` and then `location.reload()` in a separate call (a reload inside the same script cuts the script off).
 
 ## Sus Chords lesson (what it taught us)
 
@@ -104,6 +107,16 @@ Run from `tests/`, with the browser path set (the variable does not survive betw
 - `src/shared/notation.tsx` has chord kinds `sus4`, `sus2` and `maj` (so `G/A` is `chordSymbol("G", "maj", "A")`), `sus` is a raised quality, and a label with ` \u2194 ` (or ` = `) is set as two chord names.
 - `Tabs` always runs its labels through `titleNodes`, which reads "E-A-D-G" as a chord (E with a raised minus). Use an en dash in string-set tab labels.
 - A `ghost` on a Voice draws a dashed ring and a line to the dot; it means "where this dot was". For "where it goes next" (the G falling to F sharp) it works but reads the same; say it in the sentence.
+
+## Quartal Voicings lesson (what it taught us)
+
+- Lesson 4 is `src/lessons/quartal-chords/`. It follows Jordan's playing, not a chord chart: the shapes are numbered Shape 1 to 7 in the order they climb the mode, and names come last (the Naming step opens by saying that names barely matter when you play these as chord stabs in a vamp).
+- Open a lesson with why: what the thing is, why it is ambiguous, what it is used for. The first draft opened on "A Dorian" and read as weird. The scale is greyed (0.2 opacity) until the beat that introduces it; `INTRO` words-only beats come first, and the Stack beat logic runs on `bi - INTRO`.
+- A name is only needed once there is a bass note. `chordSuffix(rels)` in `theory.ts` names any four notes over any bass from the semitones above it (quality, 6th or 7th, sus, one bracket group of extensions with the flat 5 first, "add" only for a lone natural extension with no 6th or 7th). Brute-force it over every shape and bass note and read the output; awkward names (Gmaj7sus4, Csus2(♯11)) can be hardcoded if Jordan dislikes them.
+- Re-count everything from the bass the learner picks: interval labels, the red R, and the dashed red ring on the lowest root in the shape (`lowRoot`). Only the lowest root gets the ring; a first version dashed every root and was wrong.
+- Chord-name formatting lives in `notation.tsx`. Extensions are one bracket group "(♭5,♭9)" with digits raised (scale 0.84, rise 0.38) and ♭/♯ raised more (rise 0.5, or flats look low); `sus4` is a chord quality (`QUALITY` and `CHORD_IN_TEXT`) or a half-formatted name results; a bracket-only name like B(♭9,♭13) must still read as a chord. Tabs of bass notes take `muse`, so every label is in the script font, not just the one that parses as a chord.
+- Phones are the real test. Jordan checks on an iPhone: "we should see pretty much all content without scrolling", and a big gap between text and board looked bad. The text card reserves the height of the current step's longest beat only (hidden layers for that step), not the longest of all steps; keep long beats to two or three lines on a phone, shorten Explore's tab rows and intro, and measure the bottom of the Hear button against the top of the nav bar at 390x700 on every step (it was 579, 559, 625, 635 against 643). A desktop-sized check is not enough; ask for a screenshot when Jordan reports a gap.
+- Reusing the Drop `Board` for a non-Drop lesson works: `BackDot` gained `dashed` for the lowest-root ring, `Tabs` gained `muse`. Check the other lessons after touching shared code.
 
 ## Link previews and share cards
 
@@ -122,3 +135,4 @@ Run from `tests/`, with the browser path set (the variable does not survive betw
 7. Update the root `README.md` table, the lesson `README.md`, this guide if you learned something.
 8. Add a `card` entry to `lesson.json`, run `make-share-cards.js`, look at the PNG, run `metadata.js` (adding a lesson also needs a share card).
 9. Commit by file name; do not push unless asked.
+10. Fit check on a phone-sized viewport (390x700): every beat of every step, no scroll, no large gap between text and board, Hear button clear of the nav bar.
