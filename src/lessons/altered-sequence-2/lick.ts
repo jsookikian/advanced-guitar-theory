@@ -14,17 +14,19 @@ const STEP = [0, 1, 3, 4, 6, 8, 10];
 const pitch = (d: number): number => 69 + 12 * Math.floor(d / 7) + STEP[((d % 7) + 7) % 7];
 export const DEGREES: number[] = Array.from({ length: CELLS }, (_: unknown, k: number) => CELL.map((c: number) => START + NEXT * k + c)).flat();
 
-// The rhythm is still being chosen: each cell is the first note on its own, then five more together ("ba ba-da-da-da-da"). Three ways to
+// The rhythm is still being chosen: each cell is the first note on its own, then five more together ("ba ba-da-da-da-da"). Four ways to
 // play it, picked by ?rhythm= in the page's address (a temporary switch on the page sets it):
 //   q: the first note a quarter, the five a quintuplet on the next beat; a cell is half a bar, so the line is two bars.
 //   e: the first note an 8th, then five 16ths; a cell is 7 16ths, so the cells drift against the beat.
 //   r: the first note a 16th, a 16th rest, then five 16ths.
+//   f: as r, with a 16th rest after the five; a cell is half a bar again.
 // Times in 16ths; the last note is held to the end of bar 2.
-export type RhythmId = "q" | "e" | "r";
+export type RhythmId = "q" | "e" | "r" | "f";
 export const RHYTHMS: { id: RhythmId; name: string }[] = [
   { id: "q", name: "Quarter + 5 in a beat" },
   { id: "e", name: "8th + five 16ths" },
   { id: "r", name: "16th, rest, five 16ths" },
+  { id: "f", name: "16th, rest, five 16ths, rest" },
 ];
 const timesFor = (id: RhythmId): [number, number][] => {
   const out: [number, number][] = [];
@@ -33,8 +35,10 @@ const timesFor = (id: RhythmId): [number, number][] => {
       out.push([8 * k, 4]);
       for (let j = 0; j < 5; j++) out.push([8 * k + 4 + (4 * j) / 5, 4 / 5]);
     } else {
-      out.push([7 * k, id === "e" ? 2 : 1]);
-      for (let j = 0; j < 5; j++) out.push([7 * k + 2 + j, 1]);
+      // "f" rests a 16th after the five too, so each cell fills half a bar.
+      const cell = id === "f" ? 8 : 7;
+      out.push([cell * k, id === "e" ? 2 : 1]);
+      for (let j = 0; j < 5; j++) out.push([cell * k + 2 + j, 1]);
     }
   }
   const [at] = out[out.length - 1];
@@ -42,7 +46,7 @@ const timesFor = (id: RhythmId): [number, number][] => {
   return out;
 };
 const asked = typeof location !== "undefined" ? new URLSearchParams(location.search).get("rhythm") : null;
-export const RHYTHM: RhythmId = asked === "e" || asked === "r" ? asked : "q";
+export const RHYTHM: RhythmId = asked === "e" || asked === "r" || asked === "f" ? asked : "q";
 
 const A7ALT: LickChord = { root: 9, rootName: "A", name: "A7(alt)", labels: LABELS.alt, scale: ALTERED, scaleName: "A Altered" };
 

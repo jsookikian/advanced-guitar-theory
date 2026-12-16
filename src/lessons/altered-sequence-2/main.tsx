@@ -4,7 +4,7 @@ import { RHYTHM, RHYTHMS } from "./lick";
 document.body.style.margin = "0";
 createRoot(document.getElementById("root")!).render(<App />);
 
-// TEMPORARY, while the rhythm is chosen: a switch between the three ways to play the cell. Each reloads the page with ?rhythm=, keeping the
+// TEMPORARY, while the rhythm is chosen: a switch between the four ways to play the cell. Each reloads the page with ?rhythm=, keeping the
 // step. Take this out (and the ?rhythm= reading in lick.ts) once one is picked.
 const bar = document.createElement("div");
 bar.setAttribute("style", "position:fixed;left:8px;bottom:76px;z-index:50;display:flex;gap:4px;align-items:center;padding:4px 6px;border:1px solid #4d3533;border-radius:8px;background:#fdfcfb;font:600 11px system-ui,sans-serif;color:#4d3533");

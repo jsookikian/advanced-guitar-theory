@@ -10,7 +10,7 @@ It follows the first altered lick, so there is no Scale step (the engine leaves 
 
 ## Rhythm (not chosen yet)
 
-Each cell is the first note on its own, then five together. Three ways are built in (`RHYTHMS` in `lick.ts`), picked by `?rhythm=` and a temporary switch on the page (`main.tsx`): `q` a quarter then a quintuplet (a cell every half bar), `e` an 8th then five 16ths, `r` a 16th, a 16th rest, then five 16ths. Remove the switch and the `?rhythm=` reading once Jordan picks one.
+Each cell is the first note on its own, then five together. Four ways are built in (`RHYTHMS` in `lick.ts`), picked by `?rhythm=` and a temporary switch on the page (`main.tsx`): `q` a quarter then a quintuplet (a cell every half bar), `e` an 8th then five 16ths, `r` a 16th, a 16th rest, then five 16ths, `f` the same with a 16th rest after the five (a cell every half bar). Remove the switch and the `?rhythm=` reading once Jordan picks one.
 
 ## Sequence A and Sequence B
 
@@ -30,5 +30,5 @@ Seven shapes, numbered up the neck from root position, each starting one scale n
 
 ## Tests
 
-- `tests/altered-sequence-2-theory.js`: cell 1 is notes 8 to 13 of the first lick, pitch for pitch and (in root position) fret for fret; every cell is the same moves in scale steps and starts a 4th below the last, on the note the last one leapt to; the triads; all three rhythms (same notes, no overlaps, two bars); every shape (start note, frets, span, all six strings, one place per pitch, three notes a string) and Sequence B in each.
+- `tests/altered-sequence-2-theory.js`: cell 1 is notes 8 to 13 of the first lick, pitch for pitch and (in root position) fret for fret; every cell is the same moves in scale steps and starts a 4th below the last, on the note the last one leapt to; the triads; all four rhythms (same notes, no overlaps, two bars); every shape (start note, frets, span, all six strings, one place per pitch, three notes a string) and Sequence B in each.
 - `tests/metadata.js`: the share card (`share.png`, made with `ONLY=altered-sequence-2` by `tests/make-share-cards.js`).
