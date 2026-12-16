@@ -30,16 +30,17 @@ export const LICK: Lick = {
 };
 
 // The sequence started on each note of the scale, each in one hand position on all six strings, each pitch in one place, numbered up the
-// neck: Shape 1 starts on F (frets 2 to 6) and each shape starts one scale note higher. Shape 5 is the line as written (`HOME`). F to B♭ are
-// an octave below where the line is written, so they stay on the neck. Every position has at most three scale notes on a string (four
-// is too many to teach from); only the other set's last note reaches below it, to finish the line.
+// neck from root position: Shape 1 (frets 4 to 8, the root on string 6 at fret 5) starts on G, the ♭7, and each shape starts one scale
+// note higher. Shape 1 is the one the lesson teaches (`HOME`); Shape 4 is the line as first written (SOURCE), from the ♯9 at frets 9 to
+// 13. Shapes 1 to 3 are an octave below where the line is written, so they stay on the neck. Every position has at most three scale
+// notes on a string (four is too many to teach from); only the other set's last note reaches below it, to finish the line.
 const at = (steps: number, p: number, shift = 0): ShapeDef => ({ shift, p, stretch: true, steps });
-export const SHAPES: ShapeDef[] = [at(3, 2, -12), at(4, 4, -12), at(5, 6, -12), at(6, 8, -12), { ...at(0, 9), note: "the sequence as written" }, at(1, 11), at(2, 13)];
-export const HOME = 4;
+export const SHAPES: ShapeDef[] = [at(4, 4, -12), at(5, 6, -12), at(6, 8, -12), { ...at(0, 9), note: "the sequence as written" }, at(1, 11), at(2, 13), at(3, 14)];
+export const HOME = 0;
 
-// The other set: in each shape's hand position, the sequence started one scale step lower (from the ♭9 in Shape 5 instead of the ♯9), so
+// The other set: in each shape's hand position, the sequence started one scale step lower (from the ♭13 in Shape 1 instead of the ♭7), so
 // its cells start on the notes the first set skips. Every note but the last fits the position; the last, on string 6, is reached for
-// below it (one fret, two in Shapes 6 and 7) unless it fits as it is.
+// below it unless it fits as it is.
 const reachLast = (d: ShapeDef): ShapeDef => {
   const steps = (d.steps ?? 0) - 1;
   const ps = transposeIn(LICK, steps).map((m: number) => m + d.shift);

@@ -1,33 +1,33 @@
 # Lick Study: Altered Sequence
 
-A sequence down A altered over A7(alt), across all six strings at frets 9 to 13. Source: `src/lessons/altered-sequence/` (`lesson.tsx` for the words, `lick.ts` for the notes and the shapes, `main.tsx`); the screen is the shared Lick engine in `src/shared/lick/`. Built page `lessons/altered-sequence/index.html` + `app.js` (committed). All text and diagrams are our own.
+A sequence down A altered over A7(alt), across all six strings, taught in root position (frets 4 to 8, the R on string 6 at fret 5). Source: `src/lessons/altered-sequence/` (`lesson.tsx` for the words, `lick.ts` for the notes and the shapes, `main.tsx`); the screen is the shared Lick engine in `src/shared/lick/`. Built page `lessons/altered-sequence/index.html` + `app.js` (committed). All text and diagrams are our own.
 
 ## The line
 
-Jordan's sequence, every move counted in notes of the scale (A B♭ C D♭ E♭ F G), not frets. A cell is four notes: a start, up a 4th, down a 3rd, down a 3rd. One scale step down from the cell's last note is the next start (B♭ to A is a half step, the other joins are whole steps), so the starts fall by 3rds: C A F D♭ B♭ G E♭, every note of the scale once. Seven cells, straight 16ths, a cell a beat, from string 2 fret 13 down to string 6 fret 9; the last note (D♭, the 3) is held to fill two bars. No resolution: it loops over A7(alt).
+Jordan's sequence, every move counted in notes of the scale (A B♭ C D♭ E♭ F G), not frets. A cell is four notes: a start, up a 4th, down a 3rd, down a 3rd. One scale step down from the cell's last note is the next start, so the starts fall by 3rds and every note of the scale starts one cell. Seven cells, straight 16ths, a cell a beat; the last note is held to fill two bars. No resolution: it loops over A7(alt).
 
-The three falling notes of each cell are a triad of the scale played from the top: B♭- G° E♭ C- A° F D♭+ (the triads of B♭ melodic minor).
+Jordan wrote it at frets 9 to 13 from the ♯9 (C, string 2 fret 13; `SOURCE` in `lick.ts`). That top note is above root position, so the lesson teaches the same sequence a scale step lower, in root position: from the ♭7 (G, string 2 fret 8) down to the R on string 6 fret 5. Its cells start G E♭ C A F D♭ B♭ (♭7 ♭5 ♯9 R ♭13 3 ♭9), and the three falling notes of each are a triad of the scale played from the top: F D♭+ B♭- G° E♭ C- A° (the triads of B♭ melodic minor).
 
 ## Sequence A and Sequence B
 
-The starts fall by 3rds, so they skip every other note. Sequence A starts on the ♯9 (C, string 2 fret 13): its cells start ♯9 R ♭13 3 ♭9 ♭7 ♭5. Sequence B is the same line one scale step lower, from the ♭9 (B♭, string 2 fret 11): ♭9 ♭7 ♭5 ♯9 R ♭13 3, the starts Sequence A skips. Same seven cells, in a new order. In every shape B uses the same hand position as A; only its last note is reached for below it on string 6 (fret 8 in the home shape; two frets in Shapes 6 and 7). Tabs over the board switch between them (`alt` in the Lick config, `LOWER` in `lick.ts`).
+The starts fall by 3rds, so they skip every other note. In root position Sequence A starts on the ♭7 (G, string 2 fret 8): ♭7 ♭5 ♯9 R ♭13 3 ♭9. Sequence B is the same line one scale step lower, from the ♭13 (F, string 2 fret 6): ♭13 3 ♭9 ♭7 ♭5 ♯9 R, the starts Sequence A skips. Same seven cells, in a new order. In every shape B uses the same hand position as A; only its last note is reached for below it on string 6 (fret 3 in root position; two frets in Shapes 5 and 6). Tabs over the board switch between them (`alt` in the Lick config, `LOWER` in `lick.ts`).
 
 ## Shapes
 
-Seven shapes, numbered up the neck, each starting one scale note higher: F 2-6, G 4-8, A 6-10, B♭ 8-12, C 9-13 (Shape 5, the line as written and the home shape the Lick step shows), D♭ 11-15, E♭ 13-17. Shapes 1 to 4 are an octave below the written line. No position has more than three scale notes on a string (four is too many to teach from); the only note outside a position is Sequence B's last.
+Seven shapes, numbered up the neck from root position, each starting one scale note higher: G 4-8 (Shape 1, root position, the home shape the Scale and Lick steps show), A 6-10, B♭ 8-12, C 9-13 (Shape 4, the line as written), D♭ 11-15, E♭ 13-17, F 14-18 (the F shape at frets 2-6, an octave up, so the set starts at root position). Shapes 1 to 3 are an octave below the written line. No position has more than three scale notes on a string (four is too many to teach from); the only note outside a position is Sequence B's last.
 
 ## Steps
 
 | # | Chip | Beats | Teaches |
 |---|---|---|---|
-| 1 | Scale | 7 | The scale at fret 5, root on string 6, with the 3 on string 5 fret 4 (all, chord tones, altered notes, which with the ♭7 are E♭ major pentatonic); then the line's box at frets 9-13; up a 4th diatonically (♯9 3 ♭5 ♭13, numbered; from the 3 it is a tritone); the cell and its triad |
+| 1 | Scale | 6 | The scale in root position, frets 4-8, root on string 6 fret 5, the 3 on string 5 fret 4 (all, chord tones, altered notes, which with the ♭7 are E♭ major pentatonic); up a 4th diatonically (♭7 R ♭9 ♯9, numbered; from the ♭5 it is a tritone); the cell and its F triad |
 | 2 | Lick | 8 | The whole line, then built up cell 1 to cell 7 (earlier cells stay half lit, `buildUp`), each with its intervals and its triad (own words for each sequence) |
 | 3 | Shapes | 7 | Each shape: start, end, frets, any reach |
 | 4 | Explore | 1 | Shape tabs, Sequence A / B, arrows, and how to make your own cells |
 
-Scale beats that walk a line light only those notes (`at`), numbered, and Hear plays them; `frets` shows the scale somewhere other than the home shape. The pieces are named `cell 1` to `cell 7` (`pieceNames`) and the chunk chips are numbered by cell.
+Scale beats that walk a line light only those notes (`at`), numbered, and Hear plays them; `frets` can show the scale somewhere other than the home shape. The pieces are named `cell 1` to `cell 7` (`pieceNames`) and the chunk chips are numbered by cell.
 
 ## Tests
 
-- `tests/altered-sequence-theory.js`: the frets as given, pitches and intervals, each cell up a 4th and down two 3rds in scale steps, each start one step below the last note and a 3rd below the last start, the triads, the rhythm, and every shape (start note, frets, span, one place per pitch, no octave moves), three notes per string at most, and Sequence B (one step lower in each position, its last note reached for, its starts interleaving with A's).
+- `tests/altered-sequence-theory.js`: the frets as given, pitches and intervals, each cell up a 4th and down two 3rds in scale steps, each start one step below the last note and a 3rd below the last start, the triads, the rhythm, root position as the home shape (starts, ends on the R), Shape 4 as written, Shape 7 as the F shape an octave up, and every shape (start note, frets, span, one place per pitch, no octave moves), three notes per string at most, and Sequence B (one step lower in each position, its last note reached for, its starts interleaving with A's).
 - `tests/metadata.js`: the share card (`share.png`, made with `ONLY=altered-sequence` by `tests/make-share-cards.js`; `card.lick` names the lick lesson).
