@@ -52,7 +52,6 @@ export default makeLickLesson({
     // The ♯9 on string 2, then the 3, ♭5 and ♭13 on string 1: a diatonic 4th, counted in notes of the scale.
     { focus: [], at: [SOURCE[0], [1, 9], [1, 11], SOURCE[1]], text: <>Up a 4th here is diatonic: four notes up the scale, whatever the interval. From the {ip("♯9")}: {list(["♯9", "3", "♭5", "♭13"])}. From the {ip("3")} the same count lands on the {ip("♭7")}, a tritone.</>, sub: "up a 4th, diatonically" },
     { focus: [], at: at(0, 1, 2, 3), text: <>The cell: up a 4th from the {ip("♯9")} to the {ip("♭13")}, then down a 3rd twice, to the {ip("3")} and {ip("♭9")}. Those three are a {triad("B♭", "min")} triad.</>, sub: "the cell" },
-    { focus: [], at: at(0, 4, 8, 12, 16, 20, 24), text: <>Each cell starts a 3rd below the last: {list(["♯9", "R", "♭13", "3", "♭9", "♭7", "♭5"])}. Sequence B starts a step lower, on the {ip("♭9")}, and takes the starts in between.</>, sub: "Sequence A and Sequence B" },
   ],
   pieces: ({ ip, np, ch }: Words): Say[] => [
     { text: <>Start on the {ip("♯9")}, leap a 4th to the {ip("♭13")}, then fall in 3rds to the {ip("3")} and {ip("♭9")}: a {triad("B♭", "min")} triad from the top.</> },
