@@ -1,0 +1,26 @@
+{
+  "title": "Lick Study: Altered Sequence",
+  "summary": "One four-note cell, up a 4th and down two 3rds, run down A altered across all six strings without moving your hand: how the cell works, the triad hiding in it, the line a cell at a time, and seven places on the neck to play it.",
+  "card": {
+    "title": "Lick Study: Altered Sequence",
+    "subtitle": "A four-note cell down A altered, across all six strings",
+    "lick": "altered-sequence"
+  },
+  "level": "Advanced",
+  "order": 7,
+  "helpful": [
+    {
+      "topic": "the altered scale",
+      "why": "The sequence uses the same seven notes as the first altered lick.",
+      "lesson": "altered-lick"
+    },
+    {
+      "topic": "diatonic intervals",
+      "why": "Up a 4th and down a 3rd are counted in notes of the scale, not in frets."
+    },
+    {
+      "topic": "triads",
+      "why": "The last three notes of every cell are a major, minor, diminished or augmented triad of the scale."
+    }
+  ]
+}

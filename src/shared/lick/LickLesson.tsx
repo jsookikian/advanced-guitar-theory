@@ -44,6 +44,9 @@ export interface LickConfig {
   // One sentence per shape in the Shapes step.
   shapeSay: (w: Words, s: Shape, i: number) => ReactNode;
   explore: (w: Words) => ReactNode;
+  // Names for the pieces ("cell 1"), when counting beats and bars does not fit the lick; and the tutorial's words for the chunk chips.
+  pieceNames?: string[];
+  chunkTip?: string;
 }
 
 const CH = 36;
@@ -75,7 +78,7 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
   const SH: Shape[] = shapesFor(cfg.lick, cfg.shapes);
   const NOTES = cfg.lick.notes;
   const CHORDS = cfg.lick.chords;
-  const PIECES = PIECE_NAMES(cfg.groups, NOTES);
+  const PIECES = cfg.pieceNames ?? PIECE_NAMES(cfg.groups, NOTES);
   const TUT_SEEN = `agt-${cfg.id}-tutorial-seen`;
   const TUT_STEPS: TutStep[] = [
     { at: [SCALE, 1], live: true, sel: "#drop-board", title: "The fretboard", text: "Seven frets at a time. Each dot is a note of the scale, labelled by its interval, and the root is red. Tap a dot to hear it." },
@@ -86,7 +89,7 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
     { at: [LICK, 1], live: true, settings: true, sel: 'button[aria-label="Display settings"]', also: "#drop-settings", title: "Settings", text: "Left-handed, Sound, Note length, Show tutorial and Share image live here. Tap anywhere else to close it." },
     { at: [LICK, 1], sel: 'nav[aria-label="Lesson steps"]', title: "The steps", text: "Four steps. Tap any one to jump straight to it." },
     { at: [LICK, 1], sel: "#drop-nav", title: "Back and Continue", text: "Walk through the beats with Continue and Back. The left and right arrow keys work too." },
-    { at: [SHAPES, 0], live: true, sel: "#drop-chunks", title: "Chunks", text: "Over the whole lick: the pickup, the beats of the first bar, and the bar it lands in. Tap one to play just that, or drag across to take a run. The rest dims; Hear it, Loop and the arrows stay inside it." },
+    { at: [SHAPES, 0], live: true, sel: "#drop-chunks", title: "Chunks", text: cfg.chunkTip ?? "Over the whole lick: the pickup, the beats of the first bar, and the bar it lands in. Tap one to play just that, or drag across to take a run. The rest dims; Hear it, Loop and the arrows stay inside it." },
     { at: [EXPLORE, 0], live: true, sel: "#drop-ex-shapes", title: "Explore: shapes", text: "Every place the lick fits under one hand. The arrows at the board’s edges walk the neck." },
   ];
 
@@ -319,9 +322,11 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
     const pieceName = (from: number, to: number): string => {
       if (from === to) return PIECES[from];
       const a = PIECES[from], b = PIECES[to];
-      return a.startsWith("beat ") && b.startsWith("beat ") ? `beats ${a.slice(5)} to ${b.slice(5)}` : `${a} to ${b}`;
+      const word = (x: string): string | null => /^(beat|cell) \d+$/.exec(x)?.[1] ?? null;
+      return word(a) && word(a) === word(b) ? `${word(a)}s ${a.slice(5)} to ${b.slice(5)}` : `${a} to ${b}`;
     };
-    const CHUNK_LABEL = PIECES.map((p: string) => (p.startsWith("beat ") ? p.slice(5) : p.charAt(0).toUpperCase() + p.slice(1)));
+    // A numbered piece ("beat 2", "cell 3") is its number on the chip; anything else is its name.
+    const CHUNK_LABEL = PIECES.map((p: string) => (/^(beat|cell) \d+$/.test(p) ? p.slice(5) : p.charAt(0).toUpperCase() + p.slice(1)));
     const chip = (on: boolean): CSSProperties => ({ height: 32, minWidth: 32, padding: "0 9px", border: BORDER, borderRadius: 16, boxShadow: "none", cursor: "pointer", fontFamily: SANS, fontSize: 12, fontWeight: 600, lineHeight: "30px", color: on ? PAGE : INK, backgroundColor: on ? INK : PAGE, transition: "background-color 200ms ease, color 200ms ease", whiteSpace: "nowrap" });
     // The walk-through: play one note of the piece and ring it.
     const goNote = (i: number): void => {
