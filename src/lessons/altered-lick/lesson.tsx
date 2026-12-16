@@ -58,7 +58,9 @@ export default makeLickLesson({
   scale: ({ ip, np, list, ch }: Words) => [
     { add: STRING5_3, focus: "all", text: <>This lick is from the middle of Robben Ford’s solo on “Help the Poor”. Over the {ch("A7(alt)")} bar, every note comes from one scale: A altered.</>, sub: "where the lick lives, frets 5 to 8" },
     { add: STRING5_3, focus: ["R", "3", "♭7"], text: <>Start with the chord. The {ip("R")}, {ip("3")} and {ip("♭7")} are what make it {ch("A7")}, and the scale keeps all three.</>, sub: "the chord tones" },
-    { add: STRING5_3, focus: ["♭9", "♯9", "♭5", "♭13"], text: <>Everything else is tension. Instead of a plain {ip("9")} you get both {ip("♭9")} and {ip("♯9")}; instead of a plain {ip("5")}, both {ip("♭5")} and {ip("♭13")}. That is the “alt”.</>, sub: "the altered notes" },
+    { add: STRING5_3, focus: ["♭9", "♯9", "♭5", "♭13"], text: <>Everything else is tension. Instead of a plain {ip("9")} you get both {ip("♭9")} and {ip("♯9")}; instead of a plain {ip("5")}, both {ip("♭5")} and {ip("♭13")}.</>, sub: "the altered notes" },
+    // The four tensions and the ♭7 are E♭ major pentatonic, the major pentatonic a tritone above the root.
+    { add: STRING5_3, focus: ["♭9", "♯9", "♭5", "♭13", "♭7"], text: <>Add the {ip("♭7")} and those five notes are {np("E♭")} major pentatonic: {np("E♭")} {np("F")} {np("G")} {np("B♭")} {np("C")}. This shape is basically that pentatonic box, a tritone above the {ip("R")}.</>, sub: "E♭ major pentatonic" },
     { add: STRING5_3, focus: "all", text: <>Seven notes: {list(["R", "♭9", "♯9", "3", "♭5", "♭13", "♭7"])}. They are the notes of {np("B♭")} melodic minor, so if you know that shape, you know this one.</>, sub: "the whole scale" },
     { add: STRING5_3, focus: ["♭9", "♯9", "♭5", "♭13"], text: <>The tension pulls toward {ch("D-7")}: {np("B♭")} falls a half step to {np("A")}, and {np("E♭")} to {np("D", "D")}. {np("C")} and {np("F")} are already in {ch("D-7")}.</>, sub: "where the tension goes" },
   ],

@@ -14,7 +14,7 @@ Seven shapes, one per note of the scale, all on strings 4 to 1 (D to high E), ea
 
 | # | Chip | Beats | Teaches |
 |---|---|---|---|
-| 1 | Scale | 5 | Where the lick comes from; the chord tones R 3 ♭7; the altered notes (both 9s, ♭5 and ♭13); the seven notes as B♭ melodic minor; where the tension goes on D-7 |
+| 1 | Scale | 6 | Where the lick comes from; the chord tones R 3 ♭7; the altered notes (both 9s, ♭5 and ♭13); with the ♭7 they are E♭ major pentatonic; the seven notes as B♭ melodic minor; where the tension goes on D-7 |
 | 2 | Lick | 7 | The whole lick first, then the pickup, beats 1 to 4 and the D-7 bar, numbered in playing order |
 | 3 | Shapes | 7 | Each shape: where it starts, its frets, where it lands on D-7 |
 | 4 | Explore | 1 | Shape tabs, arrows up and down the neck, Names / Intervals |
