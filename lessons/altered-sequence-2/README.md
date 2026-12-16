@@ -8,9 +8,9 @@ The cell is notes 8 to 13 of the first altered lick: ♯9 ♭7 ♯9 R ♭13 ♭5
 
 It follows the first altered lick, so there is no Scale step (the engine leaves it out when `scale` is not given): the lesson opens on the line.
 
-## Rhythm (not chosen yet)
+## Rhythm
 
-Each cell is the first note on its own, then five together. Four ways are built in (`RHYTHMS` in `lick.ts`), picked by `?rhythm=` and a temporary switch on the page (`main.tsx`): `q` a quarter then a quintuplet (a cell every half bar), `e` an 8th then five 16ths, `r` a 16th, a 16th rest, then five 16ths, `f` the same with a 16th rest after the five (a cell every half bar). Remove the switch and the `?rhythm=` reading once Jordan picks one.
+"Ba ba-da-da-da-da": each cell is a 16th, a 16th rest, five 16ths and a 16th rest, so a cell fills half a bar and the four cells make two bars, the last note held to the end.
 
 ## Sequence A and Sequence B
 
@@ -30,5 +30,5 @@ Seven shapes, numbered up the neck from root position, each starting one scale n
 
 ## Tests
 
-- `tests/altered-sequence-2-theory.js`: cell 1 is notes 8 to 13 of the first lick, pitch for pitch and (in root position) fret for fret; every cell is the same moves in scale steps and starts a 4th below the last, on the note the last one leapt to; the triads; all four rhythms (same notes, no overlaps, two bars); every shape (start note, frets, span, all six strings, one place per pitch, three notes a string) and Sequence B in each.
+- `tests/altered-sequence-2-theory.js`: cell 1 is notes 8 to 13 of the first lick, pitch for pitch and (in root position) fret for fret; every cell is the same moves in scale steps and starts a 4th below the last, on the note the last one leapt to; the triads; the rhythm (a cell every half bar, two bars); every shape (start note, frets, span, all six strings, one place per pitch, three notes a string) and Sequence B in each.
 - `tests/metadata.js`: the share card (`share.png`, made with `ONLY=altered-sequence-2` by `tests/make-share-cards.js`).

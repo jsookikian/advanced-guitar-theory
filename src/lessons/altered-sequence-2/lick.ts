@@ -14,47 +14,20 @@ const STEP = [0, 1, 3, 4, 6, 8, 10];
 const pitch = (d: number): number => 69 + 12 * Math.floor(d / 7) + STEP[((d % 7) + 7) % 7];
 export const DEGREES: number[] = Array.from({ length: CELLS }, (_: unknown, k: number) => CELL.map((c: number) => START + NEXT * k + c)).flat();
 
-// The rhythm is still being chosen: each cell is the first note on its own, then five more together ("ba ba-da-da-da-da"). Four ways to
-// play it, picked by ?rhythm= in the page's address (a temporary switch on the page sets it):
-//   q: the first note a quarter, the five a quintuplet on the next beat; a cell is half a bar, so the line is two bars.
-//   e: the first note an 8th, then five 16ths; a cell is 7 16ths, so the cells drift against the beat.
-//   r: the first note a 16th, a 16th rest, then five 16ths.
-//   f: as r, with a 16th rest after the five; a cell is half a bar again.
-// Times in 16ths; the last note is held to the end of bar 2.
-export type RhythmId = "q" | "e" | "r" | "f";
-export const RHYTHMS: { id: RhythmId; name: string }[] = [
-  { id: "q", name: "Quarter + 5 in a beat" },
-  { id: "e", name: "8th + five 16ths" },
-  { id: "r", name: "16th, rest, five 16ths" },
-  { id: "f", name: "16th, rest, five 16ths, rest" },
-];
-const timesFor = (id: RhythmId): [number, number][] => {
-  const out: [number, number][] = [];
-  for (let k = 0; k < CELLS; k++) {
-    if (id === "q") {
-      out.push([8 * k, 4]);
-      for (let j = 0; j < 5; j++) out.push([8 * k + 4 + (4 * j) / 5, 4 / 5]);
-    } else {
-      // "f" rests a 16th after the five too, so each cell fills half a bar.
-      const cell = id === "f" ? 8 : 7;
-      out.push([cell * k, id === "e" ? 2 : 1]);
-      for (let j = 0; j < 5; j++) out.push([cell * k + 2 + j, 1]);
-    }
-  }
-  const [at] = out[out.length - 1];
-  out[out.length - 1] = [at, 32 - at];
-  return out;
-};
-const asked = typeof location !== "undefined" ? new URLSearchParams(location.search).get("rhythm") : null;
-export const RHYTHM: RhythmId = asked === "e" || asked === "r" || asked === "f" ? asked : "q";
+// The rhythm, "ba ba-da-da-da-da": each cell is a 16th, a 16th rest, five 16ths and a 16th rest, so a cell fills half a bar and the line
+// is two bars. Times in 16ths; the last note is held to the end of bar 2.
+const TIMES: [number, number][] = Array.from({ length: CELLS }, (_: unknown, k: number): [number, number][] => [
+  [8 * k, 1],
+  ...[2, 3, 4, 5, 6].map((j: number): [number, number] => [8 * k + j, 1]),
+]).flat();
+TIMES[TIMES.length - 1] = [TIMES[TIMES.length - 1][0], 32 - TIMES[TIMES.length - 1][0]];
 
 const A7ALT: LickChord = { root: 9, rootName: "A", name: "A7(alt)", labels: LABELS.alt, scale: ALTERED, scaleName: "A Altered" };
 
-export const lickFor = (id: RhythmId): Lick => ({
+export const LICK: Lick = {
   chords: [A7ALT],
-  notes: timesFor(id).map(([at, len], i: number): LickNote => ({ midi: pitch(DEGREES[i]), at, len, chord: 0 })),
-});
-export const LICK: Lick = lickFor(RHYTHM);
+  notes: TIMES.map(([at, len], i: number): LickNote => ({ midi: pitch(DEGREES[i]), at, len, chord: 0 })),
+};
 
 // The line started on each note of the scale, each in one hand position on all six strings, each pitch in one place, numbered up the neck
 // from root position: Shape 1 (frets 4 to 8, the root on string 6 at fret 5) starts on the ♯9 and is the one the lesson teaches (`HOME`);

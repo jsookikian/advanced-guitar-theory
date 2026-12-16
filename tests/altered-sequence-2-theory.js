@@ -43,16 +43,10 @@ for (let k = 0; k < 4; k++) {
   eq(NM[T.pc(c)] + kind, TRI[k], `cell ${k + 1}'s triad`);
 }
 
-// 3. Rhythm: each of the four ways keeps the notes in order with no overlap, the cells in step, and ends at bar 2's end.
-for (const r of L.RHYTHMS) {
-  const ns = L.lickFor(r.id).notes;
-  eq(ns.map(n => n.midi), notes.map(n => n.midi), `rhythm ${r.id}: same notes`);
-  ns.forEach((n, i) => { if (i > 0 && ns[i - 1].at + ns[i - 1].len > n.at + 1e-9) F(`rhythm ${r.id}: note ${i} overlaps`); });
-  eq(ns[0].at, 0, `rhythm ${r.id}: starts on the downbeat`);
-  eq(Math.round((ns[23].at + ns[23].len) * 1000) / 1000, 32, `rhythm ${r.id}: two bars`);
-}
-eq(L.lickFor('q').notes.filter((_, i) => i % 6 === 0).map(n => n.at), [0, 8, 16, 24], 'quarter + 5: a cell every half bar');
-eq(L.lickFor('f').notes.filter((_, i) => i % 6 === 0).map(n => n.at), [0, 8, 16, 24], '16th, rest, five, rest: a cell every half bar');
+// 3. Rhythm: per cell a 16th, a 16th rest, five 16ths and a 16th rest; a cell every half bar, the last note held to bar 2's end.
+eq(notes.map(n => n.at), [0, 2, 3, 4, 5, 6].flatMap(j => [0, 8, 16, 24].map(c => c + j)).sort((x, y) => x - y), 'a 16th, a rest, five 16ths, a rest');
+eq(notes.slice(0, 23).map(n => n.len), Array(23).fill(1), 'all 16ths');
+eq(notes[23].at + notes[23].len, 32, 'the last note held to the end of bar 2');
 eq(L.GROUPS, [[0, 6], [6, 12], [12, 18], [18, 24]], 'one piece per cell');
 
 // 4. The shapes: root position first, each a scale note higher, all six strings, one place per pitch, at most three notes a string.
