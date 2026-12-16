@@ -103,7 +103,7 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
     { at: [LICK, 1], live: true, settings: true, sel: 'button[aria-label="Display settings"]', also: "#drop-settings", title: "Settings", text: "Left-handed, Sound, Note length, Show tutorial and Share image live here. Tap anywhere else to close it." },
     { at: [LICK, 1], sel: 'nav[aria-label="Lesson steps"]', title: "The steps", text: "Four steps. Tap any one to jump straight to it." },
     { at: [LICK, 1], sel: "#drop-nav", title: "Back and Continue", text: "Walk through the beats with Continue and Back. The left and right arrow keys work too." },
-    { at: [SHAPES, 0], live: true, sel: "#drop-chunks", title: "Chunks", text: cfg.chunkTip ?? "Over the whole lick: the pickup, the beats of the first bar, and the bar it lands in. Tap one to play just that, or drag across to take a run; the arrows step through them, All first. The rest dims; Hear it, Loop and the slider stay inside it." },
+    { at: [SHAPES, 0], live: true, sel: "#drop-chunks", title: "Chunks", text: cfg.chunkTip ?? "Over the whole lick: the pickup, the beats of the first bar, and the bar it lands in. Tap one to play just that, or drag across to take a run; the arrow keys step through them, All first. The rest dims; Hear it, Loop and the note arrows stay inside it." },
     { at: [EXPLORE, 0], live: true, sel: "#drop-ex-shapes", title: "Explore: shapes", text: "Every place the lick fits under one hand. The arrows at the board’s edges walk the neck." },
   ];
 
@@ -376,8 +376,8 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
       popAt(x);
     };
     const stepNote = (d: number): void => goNote(cur === null ? (d > 0 ? 0 : pLen - 1) : cur + d);
-    // Where the chunk chips show, the arrows step through them instead: All, then each piece in turn (from a run, the piece past its end).
-    const chunked = !group;
+    // Where the chunk chips show, the arrow keys step through them: All, then each piece in turn (from a run, the piece past its end).
+    const chunked = !group && !scaleBeat;
     const canChunk = (d: number): boolean => (d > 0 ? (chunk ? chunk[1] < GROUPS.length - 1 : GROUPS.length > 0) : chunk !== null);
     const stepChunk = (d: number): void => {
       if (!canChunk(d)) return;
@@ -385,15 +385,13 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
       if (d > 0) setChunk(chunk ? [chunk[1] + 1, chunk[1] + 1] : [0, 0]);
       else setChunk(chunk && chunk[0] > 0 ? [chunk[0] - 1, chunk[0] - 1] : null);
     };
-    const canPrev = chunked ? canChunk(-1) : cur !== 0;
-    const canNext = chunked ? canChunk(1) : cur !== pLen - 1;
 
     const stepShape = (d: number): void => { const t = exShape + d; if (t >= 0 && t < SH.length) setExShape(t); };
     const canShape = (d: number): boolean => { const t = exShape + d; return t >= 0 && t < SH.length; };
     const next = (): void => { if (bi < nBeats - 1) { setDir(1); setBeat(bi + 1); } else go(card === TOTAL - 1 ? 0 : card + 1); };
     const prevBeat = (): void => { if (bi > 0) { setDir(-1); setBeat(bi - 1); return; } if (card > 0) go(card - 1, COUNTS[card - 1] - 1); };
-    const navRef = useRef<{ next: () => void; prev: () => void; step: (d: number) => void; play: () => void }>({ next: () => {}, prev: () => {}, step: () => {}, play: () => {} });
-    navRef.current = { next, prev: prevBeat, step: (d: number) => stepShape(lefty ? -d : d), play: playShown };
+    const navRef = useRef<{ next: () => void; prev: () => void; chunked: boolean; chunk: (d: number) => void; play: () => void }>({ next: () => {}, prev: () => {}, chunked: false, chunk: () => {}, play: () => {} });
+    navRef.current = { next, prev: prevBeat, chunked, chunk: stepChunk, play: playShown };
     useEffect(() => {
       let swallowSpace = false;
       const onKey = (e: globalThis.KeyboardEvent): void => {
@@ -412,7 +410,8 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
         }
         const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
         if (!d) return;
-        if (cardRef.current === EXPLORE) navRef.current.step(d);
+        // Over the whole lick (where the chunk chips show) the arrow keys step the chunks; elsewhere they walk the beats.
+        if (navRef.current.chunked) navRef.current.chunk(d);
         else if (d > 0) navRef.current.next();
         else navRef.current.prev();
       };
@@ -635,9 +634,9 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
                   </div>
                 )}
                 <div id="drop-walk" style={{ display: "grid", gridTemplateColumns: "36px minmax(0,1fr) 36px 52px", gap: 8, alignItems: "center", backgroundColor: PAGE }}>
-                  <button type="button" className="drop-btn" aria-label={chunked ? "Previous chunk" : "Previous note"} disabled={!canPrev} onClick={() => (chunked ? stepChunk(-1) : stepNote(-1))} style={{ ...btn(false, !canPrev), height: 36, padding: 0 }}>{"‹"}</button>
+                  <button type="button" className="drop-btn" aria-label="Previous note" disabled={cur === 0} onClick={() => stepNote(-1)} style={{ ...btn(false, cur === 0), height: 36, padding: 0 }}>{"‹"}</button>
                   <input type="range" className="lick-range" aria-label="Note" min={0} max={pLen - 1} step={1} value={cur ?? 0} onChange={(e: ChangeEvent<HTMLInputElement>) => goNote(Number(e.target.value))} style={{ width: "100%", margin: 0, accentColor: INK, opacity: cur === null ? 0.45 : 1 }} />
-                  <button type="button" className="drop-btn" aria-label={chunked ? "Next chunk" : "Next note"} disabled={!canNext} onClick={() => (chunked ? stepChunk(1) : stepNote(1))} style={{ ...btn(false, !canNext), height: 36, padding: 0 }}>{"›"}</button>
+                  <button type="button" className="drop-btn" aria-label="Next note" disabled={cur === pLen - 1} onClick={() => stepNote(1)} style={{ ...btn(false, cur === pLen - 1), height: 36, padding: 0 }}>{"›"}</button>
                   <span aria-live="polite" style={{ fontFamily: SANS, fontSize: 13, color: INK2, textAlign: "right", whiteSpace: "nowrap", backgroundColor: PAGE }}>{cur === null ? `${pLen} notes` : `${cur + 1} of ${pLen}`}</span>
                 </div>
                 </div>

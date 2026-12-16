@@ -37,7 +37,7 @@ export default makeLickLesson({
   home: HOME,
   groups: GROUPS,
   pieceNames: Array.from({ length: CELLS }, (_: unknown, k: number) => `cell ${k + 1}`),
-  chunkTip: "One chip per cell, a beat each. Tap one to play just that cell, or drag across to take a run. The arrows step through them, All first. The rest dims; Hear it, Loop and the slider stay inside it.",
+  chunkTip: "One chip per cell, a beat each. Tap one to play just that cell, or drag across to take a run. The ← → keys step through them, All first. The rest dims; Hear it, Loop and the note arrows stay inside it.",
   buildUp: true,
   scale: ({ ip, np, list, ch }: Words) => [
     // The scale in root position, frets 5 to 8 from the root on string 6 at fret 5, with the 3 on string 5 a fret below (the ♭5 on string 3
