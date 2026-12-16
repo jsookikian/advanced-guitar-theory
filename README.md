@@ -8,6 +8,7 @@ Short, interactive fretboard lessons for players who already know their pentaton
 | Drop 2 Chords | `lessons/drop-2-chords/` |
 | Chord Study: Sus Voicings | `lessons/sus-chords/` |
 | Chord Study: Quartal Voicings | `lessons/quartal-chords/` |
+| Lick Study: Altered Dominant | `lessons/altered-lick/` |
 
 Writing a new lesson? Read `LESSON-AUTHORING.md` first: shared pieces, design rules, theory pitfalls, tests and a checklist.
 

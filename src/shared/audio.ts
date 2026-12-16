@@ -146,6 +146,45 @@ function start(c: AC, b: AudioBuffer, at: number, vel: number, hold: number): vo
   src.onended = () => { active.delete(entry); };
 }
 
+// ---- Metronome ---------------------------------------------------------------------------------------------------------
+// A short synthesised tick, higher on the downbeat, through its own gain so its volume can change while a line plays (0 is off).
+// The volume is remembered.
+const METRO_KEY = "agt-metronome-volume";
+let metroVol = 0.5;
+try { const saved = Number(window.localStorage.getItem(METRO_KEY)); if (window.localStorage.getItem(METRO_KEY) !== null && saved >= 0 && saved <= 1) metroVol = saved; } catch { /* private mode: the default stays */ }
+let metroGain: GainNode | null = null;
+const ticks = new Map<boolean, AudioBuffer>();
+const metroLevel = (v: number): number => v * v * 1.2;
+export function getMetronomeVolume(): number { return metroVol; }
+export function setMetronomeVolume(v: number): void {
+  metroVol = Math.max(0, Math.min(1, v));
+  if (ctx && metroGain) metroGain.gain.setTargetAtTime(metroLevel(metroVol), ctx.currentTime, 0.02);
+  try { window.localStorage.setItem(METRO_KEY, String(metroVol)); } catch { /* private mode: it lasts until the page closes */ }
+}
+function tick(c: AC, at: number, accent: boolean): void {
+  if (!bus) return;
+  if (!metroGain) { metroGain = c.createGain(); metroGain.gain.value = metroLevel(metroVol); metroGain.connect(bus); }
+  let b = ticks.get(accent);
+  if (!b) {
+    const n = Math.floor(c.sampleRate * 0.05);
+    b = c.createBuffer(1, n, c.sampleRate);
+    const d = b.getChannelData(0);
+    const f = accent ? 1760 : 1320;
+    for (let i = 0; i < n; i++) { const t = i / c.sampleRate; d[i] = Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 90); }
+    ticks.set(accent, b);
+  }
+  const src = c.createBufferSource();
+  src.buffer = b;
+  const g = c.createGain();
+  g.gain.value = accent ? 1 : 0.6;
+  src.connect(g);
+  g.connect(metroGain);
+  src.start(at);
+  const entry = { src, g };
+  active.add(entry);
+  src.onended = () => { active.delete(entry); };
+}
+
 /** Stop everything that is playing or scheduled (a short fade, so there is no click) and wake anything waiting on a phrase. */
 export function stopAll(): void {
   epoch++;
@@ -195,15 +234,16 @@ const lengthNow = (): { hold: number; step: number } => LENGTHS.find((l) => l.id
 
 /**
  * A phrase: an optional bass note that rings underneath, then the notes either one after another (arpeggio) or strummed
- * together low to high. Every sample is decoded first, so the timing between notes is exact once it starts.
+ * together low to high (`inOrder`: as given). Every sample is decoded first, so the timing between notes is exact once it starts.
  * Resolves when the phrase should have finished.
  */
-export async function playPhrase(opts: { bass?: number; notes: number[]; style: "arpeggio" | "strum"; onNote?: (midi: number) => void }): Promise<void> {
+export async function playPhrase(opts: { bass?: number; notes: number[]; style: "arpeggio" | "strum"; onNote?: (midi: number) => void; inOrder?: boolean }): Promise<void> {
   const c = ensure();
   if (!c) return;
   const { bass, notes, style, onNote } = opts;
   const mine = ++epoch;
-  const sorted = [...notes].sort((a: number, b: number) => a - b);
+  // An arpeggio goes low to high, unless `inOrder` asks for the notes as given (a line that turns around).
+  const sorted = opts.inOrder ? [...notes] : [...notes].sort((a: number, b: number) => a - b);
   const all = bass === undefined ? sorted : [bass, ...sorted];
   const bufs = new Map<number, AudioBuffer>();
   await Promise.all(Array.from(new Set(all)).map(async (m: number) => { bufs.set(m, await buffer(c, m)); }));
@@ -224,6 +264,74 @@ export async function playPhrase(opts: { bass?: number; notes: number[]; style: 
   });
 }
 
+// A line in rhythm: notes, bass notes and metronome clicks, timed in units (a 16th, say) from the start. `secPerUnit` is read as it plays,
+// so a tempo change takes effect at once: events are scheduled a quarter second ahead, each at the tempo of the moment, and the timeline
+// bends from the last scheduled event on. With `loopLen` (units) the line comes round again every that many units until stopAll(), and
+// the promise resolves on stop; without it, a moment after the last note ends.
+type LineEvent = { at: number; kind: "note" | "bass" | "click"; midi: number; len: number; i: number; accent: boolean };
+export async function playLine(opts: { notes: { midi: number; at: number; dur: number }[]; bass?: { midi: number; at: number; dur: number }[]; clicks?: { at: number; accent: boolean }[]; secPerUnit: () => number; loopLen?: number; onNote?: (i: number) => void }): Promise<void> {
+  const c = ensure();
+  if (!c) return;
+  const { notes, onNote } = opts;
+  const bass = opts.bass ?? [];
+  const mine = ++epoch;
+  const bufs = new Map<number, AudioBuffer>();
+  await Promise.all(Array.from(new Set([...notes, ...bass].map((n) => n.midi))).map(async (m: number) => { bufs.set(m, await buffer(c, m)); }));
+  if (mine !== epoch) return;
+  const evs: LineEvent[] = [
+    ...bass.map((b): LineEvent => ({ at: b.at, kind: "bass", midi: b.midi, len: b.dur, i: -1, accent: false })),
+    ...(opts.clicks ?? []).map((k): LineEvent => ({ at: k.at, kind: "click", midi: 0, len: 0, i: -1, accent: k.accent })),
+    ...notes.map((n, i: number): LineEvent => ({ at: n.at, kind: "note", midi: n.midi, len: n.dur, i, accent: false })),
+  ].sort((x: LineEvent, y: LineEvent) => x.at - y.at);
+  const loopLen = opts.loopLen && opts.loopLen > 0 ? opts.loopLen : 0;
+  const end = Math.max(0, ...notes.map((n) => n.at + n.dur), ...bass.map((b) => b.at + b.dur));
+  // The timeline: unit position p0 sounds at audio time T0, at u seconds a unit.
+  let p0 = 0;
+  let T0 = c.currentTime + 0.05;
+  let u = opts.secPerUnit();
+  const timeOf = (p: number): number => T0 + (p - p0) * u;
+  let pass = 0;
+  let k = 0;
+  await new Promise<void>((res: () => void) => {
+    resolvers.push(res);
+    const run = (): void => {
+      if (mine !== epoch) return;
+      const nu = opts.secPerUnit();
+      if (nu !== u) {
+        // Bend at the later of now and the last scheduled event, so nothing already scheduled moves.
+        const pAt = Math.max(p0, p0 + (c.currentTime - T0) / u);
+        T0 = timeOf(pAt);
+        p0 = pAt;
+        u = nu;
+      }
+      const horizon = c.currentTime + 0.25;
+      for (;;) {
+        if (k >= evs.length) {
+          if (!loopLen) break;
+          pass++;
+          k = 0;
+        }
+        const e = evs[k];
+        const p = e.at + pass * loopLen;
+        const t = timeOf(p);
+        if (t > horizon) break;
+        if (e.kind === "click") tick(c, t, e.accent);
+        else if (e.kind === "bass") start(c, bufs.get(e.midi) as AudioBuffer, t, 0.55, e.len * u);
+        else {
+          start(c, bufs.get(e.midi) as AudioBuffer, t, 0.8, e.len * u * 0.95);
+          const i = e.i;
+          if (onNote) timers.push(window.setTimeout(() => { if (mine === epoch) onNote(i); }, Math.max(0, (t - c.currentTime) * 1000)));
+        }
+        p0 = p;
+        T0 = t;
+        k++;
+      }
+      if (!loopLen && k >= evs.length && c.currentTime > timeOf(end) + 0.4) { res(); return; }
+      timers.push(window.setTimeout(run, 50));
+    };
+    run();
+  });
+}
 // A sustained low note under everything else. It is synthesised (the recorded notes die away) and kept out of
 // `active`, so stopAll() for a phrase never silences it; only stopDrone() does.
 let drone: { g: GainNode; oscs: OscillatorNode[]; freqs: number[] } | null = null;

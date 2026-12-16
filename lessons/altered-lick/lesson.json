@@ -1,0 +1,25 @@
+{
+  "title": "Lick Study: Altered Dominant",
+  "summary": "An altered line from the middle of Robben Ford's solo on “Help the Poor”, over A7(alt) resolving to D-7: the scale it comes from, the lick a beat at a time, and seven places on the neck to play it.",
+  "card": {
+    "title": "Lick Study: Altered Dominant",
+    "subtitle": "Robben Ford’s altered line from “Help the Poor”, in every shape",
+    "lick": true
+  },
+  "level": "Advanced",
+  "order": 6,
+  "helpful": [
+    {
+      "topic": "the melodic minor scale",
+      "why": "The altered scale is the melodic minor scale played from its 7th note."
+    },
+    {
+      "topic": "the ii V i progression",
+      "why": "The lick is the V to i of a minor ii V i: A7(alt) to D-7."
+    },
+    {
+      "topic": "chord tensions",
+      "why": "Every note is named as an interval or tension of the chord under it."
+    }
+  ]
+}

@@ -5,8 +5,11 @@ import { STR_NAMES, MAXF } from "./theory";
 // The same fretboard as the first lesson (a seven-fret window, string names on the left, the nut at fret 0), drawn for one Drop 2 chord.
 // The four voices are kept by voice, not by position, so when a note changes only its dot slides and re-labels; the others stay where they are.
 // A faint dot drawn under the voices (the scale behind a chord). Keyed by position, so it fades in where it is and never slides.
-export interface BackDot { s: number; f: number; fill: string; label: string; dashed?: boolean }
-export interface Voice { s: number; f: number; fill: string; label: string; op: number; halo: boolean; ghost?: { s: number; f: number }; alt?: string; dashed?: boolean }
+// `outline` draws it as a thin grey ring with a grey label instead (the scale notes a lick does not play).
+export interface BackDot { s: number; f: number; fill: string; label: string; dashed?: boolean; outline?: boolean }
+export interface Voice { s: number; f: number; fill: string; label: string; op: number; halo: boolean; ghost?: { s: number; f: number }; alt?: string; dashed?: boolean; num?: string; ring?: boolean }
+// `ring` is a firm ink ring around the dot (the note a lick lesson is on).
+// `num` is a small number at the dot's top corner (the lick lessons number the notes of a piece in playing order).
 
 const FRET_LABELS = [3, 5, 7, 9, 12, 15, 17, 19, 21];
 
@@ -50,8 +53,10 @@ export default function Board(props: { voices: Voice[]; wl: number; lefty: boole
           {frets.filter((f: number) => FRET_LABELS.includes(f)).map((f: number) => <text key={`n${f}`} x={gx(f)} y={Y(0) + 32} textAnchor="middle" fontSize={11} style={{ fill: INK2 }}>{f}</text>)}
           {(backdrop ?? []).map((b: BackDot) => (
             <g key={`bd${b.s}-${b.f}`} data-backdrop="1" aria-hidden="true" style={{ transform: `translate(${gx(b.f)}px, ${Y(b.s)}px)`, pointerEvents: "none", animation: "drop-lbl 360ms ease both" }}>
-              <circle r={r} strokeDasharray={b.dashed ? "3 2.4" : undefined} strokeWidth={b.dashed ? 2.2 : undefined} style={{ fill: b.dashed ? PAGE : b.fill, stroke: b.fill, opacity: b.dashed ? 0.9 : 0.2 }} />
-              <text y={(b.label.length > 2 ? 9.5 : 11.5) * 0.36} textAnchor="middle" fontSize={b.label.length > 2 ? 9.5 : 11.5} fontWeight={600} style={{ fill: b.dashed ? b.fill : PAGE, opacity: b.dashed ? 1 : 0.7 }}>{b.label}</text>
+              {b.outline
+                ? <circle r={r - 0.7} strokeWidth={1.4} style={{ fill: PAGE, stroke: INK2, opacity: 0.6 }} />
+                : <circle r={r} strokeDasharray={b.dashed ? "3 2.4" : undefined} strokeWidth={b.dashed ? 2.2 : undefined} style={{ fill: b.dashed ? PAGE : b.fill, stroke: b.fill, opacity: b.dashed ? 0.9 : 0.2 }} />}
+              <text y={(b.label.length > 2 ? 9.5 : 11.5) * 0.36} textAnchor="middle" fontSize={b.label.length > 2 ? 9.5 : 11.5} fontWeight={600} style={{ fill: b.outline ? INK2 : b.dashed ? b.fill : PAGE, opacity: b.outline ? 0.75 : b.dashed ? 1 : 0.7 }}>{b.label}</text>
             </g>
           ))}
           {voices.filter((v: Voice) => v.ghost).map((v: Voice) => {
@@ -74,8 +79,10 @@ export default function Board(props: { voices: Voice[]; wl: number; lefty: boole
                 if (c && c.animate) c.animate([{ transform: "scale(1)" }, { transform: "scale(1.3)" }, { transform: "scale(1)" }], { duration: 220, easing: "ease-out" });
               }}>
                 {v.halo ? <circle className="drop-halo" r={r + 6} style={{ fill: "none", stroke: INK2, strokeWidth: 1.6 }} /> : null}
+                {v.ring ? <circle data-ring="1" r={r + 4.5} style={{ fill: "none", stroke: INK, strokeWidth: 2.4 }} /> : null}
                 <circle data-dot="1" r={r} strokeDasharray={v.dashed ? "3 2.4" : undefined} strokeWidth={v.dashed ? 2.2 : undefined} style={{ fill: v.dashed ? PAGE : v.fill, stroke: v.fill, opacity: v.op, transition: "opacity 320ms ease, fill 320ms ease, stroke 320ms ease", transformBox: "fill-box", transformOrigin: "center" }} />
                 {v.alt ? <text data-alt="1" x={(v.f - wl >= 4) !== lefty ? -(r + 11) : r + 11} y={-5} textAnchor={(v.f - wl >= 4) !== lefty ? "end" : "start"} fontSize={10.5} fontWeight={500} letterSpacing={0.6} style={{ fill: INK2, stroke: PAGE, strokeWidth: 4, paintOrder: "stroke", strokeLinejoin: "round", pointerEvents: "none", animation: "drop-lbl 360ms ease both" }}>{v.alt}</text> : null}
+                {v.num ? <text data-num="1" x={lefty ? -(r - 1) : r - 1} y={-(r - 3)} textAnchor={lefty ? "end" : "start"} fontSize={10} fontWeight={700} style={{ fill: INK, stroke: PAGE, strokeWidth: 3.5, paintOrder: "stroke", strokeLinejoin: "round", pointerEvents: "none" }}>{v.num}</text> : null}
                 <text key={v.label} y={size * 0.36} textAnchor="middle" fontSize={size} fontWeight={600} letterSpacing={dbl ? 1.4 : 0} style={{ fill: v.dashed ? v.fill : PAGE, opacity: v.op < 0.5 ? 0.7 : 1, animation: "drop-lbl 360ms ease both", pointerEvents: "none" }}>{v.label}</text>
               </g>
             );

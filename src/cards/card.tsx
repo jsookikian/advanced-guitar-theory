@@ -7,10 +7,14 @@ import { KEYS, titleNodes } from "../shared/notation";
 import { SUS7, leadPair, susName, windowFor as susWindow, frets as susFrets, strings as susStrings, tones as susTones } from "../lessons/sus-chords/theory";
 import { walk as quartalWalk, title as quartalTitle, ivLabel, windowFor as quartalWindow } from "../lessons/quartal-chords/theory";
 import { INK, INK2, PAGE, RED, SERIF, SANS, REALBOOK } from "../shared/ui";
+import { OPEN_MIDI } from "../shared/drop/theory";
+import { shapesFor, ivOf, pc, windowFor as lickWindow } from "../shared/lick/theory";
+import type { Spot } from "../shared/lick/theory";
+import { LICK, SHAPES as LICK_SHAPES } from "../lessons/altered-lick/lick";
 
 // The 1200x630 link-preview cards (Open Graph / Twitter). Drawn by the same Board and chord-name code as the lessons, and captured by
 // tests/make-share-cards.js; nothing here is a picture of its own.
-export interface CardSpec { kind: "catalog" | "lesson"; title: string; subtitle: string; chord: { drop?: "drop2" | "drop3"; set: number; inv: number; rootless?: boolean; sus?: boolean; quartal?: boolean } }
+export interface CardSpec { kind: "catalog" | "lesson"; title: string; subtitle: string; chord: { drop?: "drop2" | "drop3"; set: number; inv: number; rootless?: boolean; sus?: boolean; quartal?: boolean; lick?: boolean } }
 
 // The 7sus4 card: D7sus4 over its 4th (G) on the highest four strings, in the key of A, the first chord of the lesson's pair.
 function buildSus() {
@@ -31,7 +35,24 @@ function buildQuartal() {
   return { name: quartalTitle(g), voices, wl: quartalWindow(g.frets), root: "A" };
 }
 
+// The lick card: Shape 1 of the altered lick, read as the lesson reads the whole lick: every note over A7(alt) named from A (the root red),
+// the notes it lands on over D-7 as dotted rings named over D.
+function buildLick() {
+  const sh = shapesFor(LICK, LICK_SHAPES)[0];
+  const same = (a: Spot, b: Spot): boolean => a.s === b.s && a.f === b.f;
+  const spots = sh.spots.filter((x: Spot, i: number) => sh.spots.findIndex((y: Spot) => same(x, y)) === i);
+  const voices: Voice[] = spots.map((x: Spot): Voice => {
+    const midi = OPEN_MIDI[x.s] + x.f;
+    const uses = LICK.notes.map((n, i: number) => (same(sh.spots[i], x) ? n.chord : -1)).filter((c: number) => c >= 0);
+    const landing = !uses.includes(0);
+    const c = LICK.chords[landing ? uses[0] : 0];
+    return { s: x.s, f: x.f, fill: !landing && pc(midi - c.root) === 0 ? RED : INK, label: ivOf(c, midi), op: 1, halo: false, dashed: landing };
+  });
+  return { name: LICK.chords[0].name, voices, wl: lickWindow(sh.lo, sh.hi), root: "A" };
+}
+
 function build(spec: CardSpec) {
+  if (spec.chord.lick) return buildLick();
   if (spec.chord.quartal) return buildQuartal();
   if (spec.chord.sus) return buildSus();
   const k = KEYS[0];

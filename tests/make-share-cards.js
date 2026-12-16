@@ -1,6 +1,7 @@
 // Makes the 1200x630 link-preview cards: share.png at the repo root (the catalog) and lessons/<id>/share.png for every lesson.
 // The cards are drawn by src/cards/card.tsx with the lessons' own Board and chord-name code, in headless Chrome, so they cannot drift from the site.
 // Run from tests/:  CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node make-share-cards.js
+// ONLY=<lesson id> makes just that lesson's card (ONLY=catalog: the catalog's).
 // Each lesson says what its card shows in lessons/<id>/lesson.json ("card": title, subtitle, and the chord: drop, set, inv, or rootless).
 const esbuild = require('esbuild'), path = require('path'), fs = require('fs'), p = require('puppeteer-core');
 const root = path.resolve(__dirname, '..');
@@ -8,7 +9,8 @@ const root = path.resolve(__dirname, '..');
   const bundle = esbuild.buildSync({ entryPoints: [path.join(root, 'src/cards/card.tsx')], bundle: true, write: false, format: 'iife', minify: true, jsx: 'automatic', alias: { 'grok/canvas': path.join(root, 'src/shared/grok-canvas-shim.ts') }, define: { 'process.env.NODE_ENV': '"production"' } }).outputFiles[0].text;
   const specs = [{ file: 'share.png', spec: { kind: 'catalog', title: 'Advanced Guitar Theory', subtitle: 'Short, interactive fretboard lessons for players who already know their pentatonics.', chord: { drop: 'drop2', set: 1, inv: 2 } } }];
   for (const id of fs.readdirSync(path.join(root, 'lessons'))) { const f = path.join(root, 'lessons', id, 'lesson.json'); if (!fs.existsSync(f)) continue; const c = JSON.parse(fs.readFileSync(f, 'utf8')).card; if (!c) { console.log('no card in', id); continue; }
-    specs.push({ file: `lessons/${id}/share.png`, spec: { kind: 'lesson', title: c.title, subtitle: c.subtitle, chord: { drop: c.drop, set: c.set, inv: c.inv, rootless: c.rootless, sus: c.sus, quartal: c.quartal } } }); }
+    specs.push({ file: `lessons/${id}/share.png`, spec: { kind: 'lesson', title: c.title, subtitle: c.subtitle, chord: { drop: c.drop, set: c.set, inv: c.inv, rootless: c.rootless, sus: c.sus, quartal: c.quartal, lick: c.lick } } }); }
+  const only = process.env.ONLY; if (only) specs.splice(0, specs.length, ...specs.filter(x => x.file === (only === 'catalog' ? 'share.png' : `lessons/${only}/share.png`)));
   const site = await require('./site').start();
   const b = await p.launch({ executablePath: process.env.CHROME, args: ['--no-sandbox'], headless: 'new' });
   const pg = await b.newPage(); pg.on('pageerror', e => console.log('ERR', e.message)); await pg.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
