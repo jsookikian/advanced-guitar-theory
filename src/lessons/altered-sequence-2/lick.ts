@@ -3,12 +3,12 @@ import type { Lick, LickChord, LickNote, ShapeDef, Spot } from "../../shared/lic
 
 // A second sequence down A altered (A B♭ C D♭ E♭ F G), from notes 8 to 13 of the first altered lick: ♯9 ♭7 ♯9 R ♭13 ♭5 (C G C A F E♭,
 // string 1 fret 8 to string 3 fret 8). Two cells in turn, every move counted in notes of the scale. The first leaps a 4th: down a 4th, back
-// up, then down a 3rd, a 3rd and a step. The second leaps a 3rd: down a 3rd, back up, then down a step, a 3rd and a step. Each cell starts a
-// 4th below the last, so the starts fall by 4ths: ♯9 ♭7 3 R. Four cells in root position (frets 4 to 8), from string 1 down to string 5,
-// ending on the 3 at string 5 fret 4. Over A7(alt) only.
+// up, then down a 3rd, a 3rd and a step. The second leaps a 3rd: down a 3rd, back up, then down a step, a 3rd and a 3rd. Each cell starts a
+// 4th below the last, so the starts fall by 4ths: ♯9 ♭7 3 R. Four cells in root position (frets 4 to 8), from string 1 down to string 6,
+// ending on the ♯9 at string 6 fret 8. Over A7(alt) only.
 export const MOVES: number[][] = [
   [0, -3, 0, -2, -4, -5],
-  [0, -2, 0, -1, -3, -4],
+  [0, -2, 0, -1, -3, -5],
 ];
 export const NEXT = -3;
 export const CELLS = 4;

@@ -37,11 +37,11 @@ export default makeLickLesson({
   buildUp: true,
   pieces: ({ ip }: Words): Say[] => [
     { text: <>The cell, notes 8 to 13 of the first lick: the {ip("♯9")} down a 4th to the {ip("♭7")} and back, then an {triad("F", "maj")} triad down to the {ip("R")} and {ip("♭13")}, and a step to the {ip("♭5")}.</> },
-    { text: <>The next cell starts on the {ip("♭7")}, the note the last one leapt to, and leaps a 3rd instead: down to the {ip("♭5")} and back, then a step to the {ip("♭13")}, a 3rd to the {ip("3")} and a step to the {ip("♯9")}.</> },
+    { text: <>The next cell starts on the {ip("♭7")}, the note the last one leapt to, and leaps a 3rd instead: down to the {ip("♭5")} and back, then a step to a {triad("B♭", "min")} triad down, {ip("♭13")}, {ip("3")}, {ip("♭9")}.</> },
     { text: <>The first cell again, from the {ip("3")}: down a 4th to the {ip("R")} and back, then a {triad("G", "dim")} triad down to the {ip("♭9")} and {ip("♭7")}, and a step to the {ip("♭13")} on string 5.</> },
-    { text: <>The second cell again, from the {ip("R")}: down a 3rd to the {ip("♭13")} and back, a step to the {ip("♭7")}, a 3rd to the {ip("♭5")} and a step to the {ip("3")}, held.</> },
+    { text: <>The second cell again, from the {ip("R")}: down a 3rd to the {ip("♭13")} and back, then a step to a {triad("C", "min")} triad down, {ip("♭7")}, {ip("♭5")}, {ip("♯9")}, held.</> },
   ],
-  whole: ({ ip, list }: Words) => ({ text: <>Notes 8 to 13 of the first altered lick, run down the neck as two cells in turn: one leaps a 4th, the next a 3rd. Each starts a 4th below the last, {list(["♯9", "♭7", "3", "R"])}, from string 1 to string 5. Then Continue builds it up a cell at a time.</> }),
+  whole: ({ ip, list }: Words) => ({ text: <>Notes 8 to 13 of the first altered lick, run down the neck as two cells in turn: one leaps a 4th, the next a 3rd. Each starts a 4th below the last, {list(["♯9", "♭7", "3", "R"])}, from string 1 to string 6. Then Continue builds it up a cell at a time.</> }),
   shapeSay: (w: Words, s: Shape, i: number) => shapeLine(w, s, i, false),
   alt: {
     names: ["Sequence A", "Sequence B"],
@@ -49,9 +49,9 @@ export default makeLickLesson({
     whole: ({ ip, list }: Words) => ({ text: <>Sequence B starts one step lower, on the {ip("♭9")}, so its cells start on the notes Sequence A skips: {list(["♭9", "♭13", "♯9", "♭7"])}. Same cells, new starts.</> }),
     pieces: ({ ip }: Words): Say[] => [
       { text: <>Start on the {ip("♭9")}: down a 4th to the {ip("♭13")} and back, then an {triad("E♭", "maj")} triad down to the {ip("♭7")} and {ip("♭5")}, and a step to the {ip("3")}.</> },
-      { text: <>From the {ip("♭13")}, leaping a 3rd: down to the {ip("3")} and back, then a step to the {ip("♭5")}, a 3rd to the {ip("♯9")} and a step to the {ip("♭9")}.</> },
+      { text: <>From the {ip("♭13")}, leaping a 3rd: down to the {ip("3")} and back, then a step to an {triad("A", "dim")} triad down, {ip("♭5")}, {ip("♯9")}, {ip("R")}.</> },
       { text: <>From the {ip("♯9")}: the cell Sequence A starts with, an octave lower.</> },
-      { text: <>The last cell, from the {ip("♭7")}: Sequence A's second cell an octave lower, ending on the {ip("♯9")}, held.</> },
+      { text: <>The last cell, from the {ip("♭7")}: Sequence A's second cell an octave lower, ending on the {ip("♭9")}, held.</> },
     ],
     shapeSay: (w: Words, s: Shape, i: number) => shapeLine(w, s, i, true),
   },
