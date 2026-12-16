@@ -449,7 +449,7 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
       + " #drop-root .lick-walkrow{display:flex;flex-direction:column;gap:8px} #drop-root .lick-walkrow>#drop-walk{min-width:0}"
       + " @media (min-width:600px){#drop-root .lick-walkrow{flex-direction:row;align-items:center;gap:14px} #drop-root .lick-walkrow>#drop-chunks{flex:0 0 auto} #drop-root .lick-walkrow>#drop-walk{flex:1 1 auto}}"
       + " #drop-root .lick-tabrow{display:flex;flex-direction:column;gap:8px;flex-shrink:0} #drop-root .lick-tabrow>*{flex-shrink:0}"
-      + " @media (min-width:600px){#drop-root .lick-tabrow{flex-direction:row;align-items:center;gap:14px} #drop-root .lick-tabrow>#drop-version{flex:0 0 250px} #drop-root .lick-tabrow>#drop-shapes{flex:1 1 auto;min-width:0}}"
+      + " @media (min-width:600px){#drop-root .lick-tabrow{flex-direction:row;align-items:center;gap:14px} #drop-root .lick-tabrow>#drop-version{flex:0 0 250px} #drop-root .lick-tabrow>#drop-shapes,#drop-root .lick-tabrow>#drop-ex-shapes{flex:1 1 auto;min-width:0}}"
       + " #drop-root .lick-chunk-label{display:none} @media (min-width:420px){#drop-root .lick-chunk-label{display:inline}}"
       + " #drop-root input.lick-range{-webkit-appearance:none;appearance:none;height:32px;margin:0;background:transparent;cursor:pointer;touch-action:none}"
       + " #drop-root input.lick-range::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#dcd5d4}"
