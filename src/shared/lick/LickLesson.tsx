@@ -37,7 +37,10 @@ export interface LickConfig {
   shapes: ShapeDef[];
   groups: [number, number][];
   // Beats of the Scale step: the words, and which intervals of the first chord are lit ("all", or a list; an empty list greys the whole scale).
-  scale: (w: Words) => (Say & { focus: "all" | string[] })[];
+  // `at` lights just those places instead ([string number, fret]), numbered in that order: a line walked through the scale. `frets` shows
+  // the scale at other frets than the home shape's (first and last fret), say where the scale is first learned; `add` puts in a note of the
+  // shape that falls just outside those frets ([string number, fret]), like the 3 a fret below on string 5.
+  scale: (w: Words) => (Say & { focus: "all" | string[]; at?: [number, number][]; frets?: [number, number]; add?: [number, number][] })[];
   // One sentence per piece of the lick, then one for the whole line.
   pieces: (w: Words) => Say[];
   whole: (w: Words) => Say;
@@ -47,6 +50,11 @@ export interface LickConfig {
   // Names for the pieces ("cell 1"), when counting beats and bars does not fit the lick; and the tutorial's words for the chunk chips.
   pieceNames?: string[];
   chunkTip?: string;
+  // The shape the Scale and Lick steps show (and Explore opens on); Shape 1 by default.
+  home?: number;
+  // A second version of the line in the same hand positions (the sequence started one scale step lower): its shapes, one per shape in
+  // `shapes`, and its own words. A toggle over the board switches between the two, named by `names` ("Sequence A", "Sequence B").
+  alt?: { names: [string, string]; shapes: ShapeDef[]; pieces: (w: Words) => Say[]; whole: (w: Words) => Say; shapeSay: (w: Words, s: Shape, i: number) => ReactNode };
 }
 
 const CH = 36;
@@ -75,7 +83,8 @@ const PIECE_NAMES = (groups: [number, number][], notes: LickNote[]): string[] =>
 });
 
 export function makeLickLesson(cfg: LickConfig): () => ReactNode {
-  const SH: Shape[] = shapesFor(cfg.lick, cfg.shapes);
+  const SHS: Shape[][] = [shapesFor(cfg.lick, cfg.shapes), ...(cfg.alt ? [shapesFor(cfg.lick, cfg.alt.shapes)] : [])];
+  const HOME = cfg.home ?? 0;
   const NOTES = cfg.lick.notes;
   const CHORDS = cfg.lick.chords;
   const PIECES = cfg.pieceNames ?? PIECE_NAMES(cfg.groups, NOTES);
@@ -124,7 +133,11 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
     // A run of the lick's pieces (first and last index into cfg.groups) to play over the whole lick; null is all of it.
     const [chunk, setChunk] = useState<[number, number] | null>(null);
     const [click, setClick] = useState<number>(() => Math.round(getMetronomeVolume() * 100));
-    const [exShape, setExShape] = useState<number>(0);
+    const [exShape, setExShape] = useState<number>(HOME);
+    // Which version of the line (0, or 1 for cfg.alt) is on the board, kept across the steps.
+    const [ver, setVer] = useState<number>(0);
+    const SH: Shape[] = SHS[ver];
+    const V = ver === 1 && cfg.alt ? cfg.alt : cfg;
     const tutFrom = useRef<{ card: number; beat: number }>({ card: 0, beat: 0 });
     const cardRef = useRef<number>(0);
     const beatRef = useRef<number>(0);
@@ -143,7 +156,7 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
     };
     const scaleSay = cfg.scale(W);
     // The Lick step plays the whole lick first, then takes it a piece at a time.
-    const pieceSay = [cfg.whole(W), ...cfg.pieces(W)];
+    const pieceSay = [V.whole(W), ...V.pieces(W)];
     const COUNTS = [scaleSay.length, cfg.groups.length + 1, SH.length, 1];
     const nBeats = COUNTS[card];
     const bi = Math.min(beat, nBeats - 1);
@@ -180,14 +193,19 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
     useEffect(() => { if (rootRef.current) { lockPaint(rootRef.current); fitBoard(rootRef.current); } });
 
     // ---- What is on the board -------------------------------------------------------------------------------------------
-    const shapeIdx = card === SHAPES ? bi : card === EXPLORE ? exShape : 0;
+    const shapeIdx = card === SHAPES ? bi : card === EXPLORE ? exShape : HOME;
     const shape: Shape = SH[Math.min(shapeIdx, SH.length - 1)];
     const pieceIdx = card === LICK && bi >= 1 ? bi - 1 : -1;
     const group: [number, number] | null = pieceIdx >= 0 ? cfg.groups[pieceIdx] : null;
     const chordIdx = group ? NOTES[group[0]].chord : 0;
     const chord: LickChord = CHORDS[chordIdx];
     // The Scale step shows the scale on all six strings (the home shape's root on string 6); behind the lick, only the strings it is played on.
-    const box: BoxNote[] = scaleBox(CHORDS[0], shape.lo, shape.hi, card === SCALE ? undefined : shape.strings);
+    // The scale behind the line is the shape's own hand position (the first version's frets), never stretched by a note the other version
+    // reaches for: that note shows as its own dot, outside the box.
+    const pos: Shape = SHS[0][Math.min(shapeIdx, SH.length - 1)];
+    const [blo, bhi]: [number, number] = (card === SCALE ? scaleSay[bi]?.frets : undefined) ?? [pos.lo, pos.hi];
+    const added: BoxNote[] = (card === SCALE ? scaleSay[bi]?.add ?? [] : []).map(([str, f]: [number, number]): BoxNote => ({ s: 6 - str, f, midi: OPEN_MIDI[6 - str] + f }));
+    const box: BoxNote[] = [...scaleBox(CHORDS[0], blo, bhi, card === SCALE ? undefined : shape.strings), ...added];
     const same = (a: Spot, b: Spot): boolean => a.s === b.s && a.f === b.f;
     // One shape at a time: the Scale step shows the scale; every other step shows the lick's own notes in the current shape (each place
     // once), with the rest of that shape's scale as grey rings behind, so nothing on the board reads as a second shape. The set is fixed per shape, so nothing slides between the beats of a step;
@@ -201,11 +219,13 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
     const [pa, pz]: [number, number] = group ?? (chunk ? [cfg.groups[chunk[0]][0], cfg.groups[chunk[1]][1]] : [0, NOTES.length]);
     const pLen = pz - pa;
     const lit = (x: Spot, midi: number): boolean => {
+      if (scaleBeat?.at) return scaleBeat.at.some(([str, f]: [number, number]) => same({ s: 6 - str, f }, x));
       if (scaleBeat) return scaleBeat.focus === "all" || scaleBeat.focus.includes(ivOf(CHORDS[0], midi));
       for (let i = pa; i < pz; i++) if (same(shape.spots[i], x)) return true;
       return false;
     };
     const order = (x: Spot): string | undefined => {
+      if (scaleBeat?.at) { const k = scaleBeat.at.findIndex(([str, f]: [number, number]) => same({ s: 6 - str, f }, x)); return k >= 0 ? String(k + 1) : undefined; }
       if (!group && !chunk) return undefined;
       const ns: number[] = [];
       for (let i = pa; i < pz; i++) if (same(shape.spots[i], x)) ns.push(i - pa + 1);
@@ -231,7 +251,8 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
       const midi = OPEN_MIDI[b.s] + b.f;
       return { s: b.s, f: b.f, fill: INK2, label: intervals ? ivOf(CHORDS[0], midi) : noteName(midi), outline: true };
     });
-    const wl = windowFor(shape.lo, shape.hi);
+    // The window holds the box and every version's notes in this shape, so switching versions never moves the board.
+    const wl = card === SCALE ? windowFor(Math.min(blo, ...box.map((b: BoxNote) => b.f)), bhi) : windowFor(Math.min(blo, ...SHS.map((l: Shape[]) => l[shapeIdx].lo)), Math.max(bhi, ...SHS.map((l: Shape[]) => l[shapeIdx].hi)));
     const twoNames = !scaleBeat && !group;
     const name = scaleBeat ? CHORDS[0].scaleName : chord.name;
     const nameSub = onExplore ? "" : scaleBeat ? (scaleBeat.sub ?? "") : card === LICK ? (group ? PIECES[pieceIdx] : "the whole lick") : `Shape ${bi + 1}, frets ${shape.lo} to ${shape.hi}`;
@@ -247,6 +268,13 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
       if (playing) { stopAll(); setPlaying(false); return; }
       setPlaying(true);
       const done = (): void => setPlaying(false);
+      if (scaleBeat?.at) {
+        // A beat that lights a line plays just that line, in its order.
+        const line: Spot[] = scaleBeat.at.map(([str, f]: [number, number]) => ({ s: 6 - str, f }));
+        let k = 0;
+        void playPhrase({ notes: line.map((x: Spot) => OPEN_MIDI[x.s] + x.f), style: "arpeggio", inOrder: true, onNote: () => { const x = line[k++]; if (x) popAt(x); } }).then(done);
+        return;
+      }
       if (scaleBeat) {
         const ms = [...new Set(box.map((b: BoxNote) => OPEN_MIDI[b.s] + b.f))].sort((a: number, b: number) => a - b);
         void playPhrase({ notes: ms, style: "arpeggio", inOrder: true, onNote: (m: number) => { const b = box.find((y: BoxNote) => OPEN_MIDI[y.s] + y.f === m); if (b) popAt(b); } }).then(done);
@@ -275,8 +303,8 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
       for (let b = Math.ceil(t0 / 4) * 4; b < t0 + (loop ? Math.ceil(span / 4) * 4 : span); b += 4) clicks.push({ at: b - t0, accent: ((b % 16) + 16) % 16 === 0 });
       void playLine({ notes, bass, clicks, loopLen, secPerUnit: () => 60 / bpmRef.current / 4, onNote: (i: number) => { setCur(from + i); popAt(shape.spots[a + i]); } }).then(done);
     };
-    useEffect(() => { stopAll(); setPlaying(false); }, [card, beat, show, exShape]);
-    useEffect(() => { setCur(null); }, [card, beat, exShape, chunk]);
+    useEffect(() => { stopAll(); setPlaying(false); }, [card, beat, show, exShape, ver]);
+    useEffect(() => { setCur(null); }, [card, beat, exShape, chunk, ver]);
     // Settings close on a tap anywhere else (not while the tutorial is showing them).
     useEffect(() => {
       if (!open || tut) return undefined;
@@ -376,7 +404,7 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
     const SCRIPT: { head: string; beats: Say[] }[] = [
       { head: `The ${CHORDS[0].scaleName.replace(/^\S+\s/, "").toLowerCase()} scale.`, beats: scaleSay },
       { head: "The lick.", beats: pieceSay },
-      { head: "Every shape.", beats: SH.map((s: Shape, i: number) => ({ text: cfg.shapeSay(W, s, i) })) },
+      { head: "Every shape.", beats: SH.map((s: Shape, i: number) => ({ text: V.shapeSay(W, s, i) })) },
       { head: "Explore.", beats: [{ text: cfg.explore(W) }] },
     ];
     const sc = SCRIPT[card];
@@ -399,6 +427,8 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
       + " @media (min-width:600px){#drop-root .lick-play{grid-template-columns:minmax(0,1fr) auto minmax(0,2.3fr)} #drop-root .lick-knobs{grid-column:auto}}"
       + " #drop-root .lick-walkrow{display:flex;flex-direction:column;gap:8px} #drop-root .lick-walkrow>#drop-walk{min-width:0}"
       + " @media (min-width:600px){#drop-root .lick-walkrow{flex-direction:row;align-items:center;gap:14px} #drop-root .lick-walkrow>#drop-chunks{flex:0 0 auto} #drop-root .lick-walkrow>#drop-walk{flex:1 1 auto}}"
+      + " #drop-root .lick-tabrow{display:flex;flex-direction:column;gap:8px;flex-shrink:0} #drop-root .lick-tabrow>*{flex-shrink:0}"
+      + " @media (min-width:600px){#drop-root .lick-tabrow{flex-direction:row;align-items:center;gap:14px} #drop-root .lick-tabrow>#drop-version{flex:0 0 250px} #drop-root .lick-tabrow>#drop-shapes{flex:1 1 auto;min-width:0}}"
       + " #drop-root .lick-chunk-label{display:none} @media (min-width:420px){#drop-root .lick-chunk-label{display:inline}}"
       + " #drop-root input.lick-range{-webkit-appearance:none;appearance:none;height:32px;margin:0;background:transparent;cursor:pointer;touch-action:none}"
       + " #drop-root input.lick-range::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#dcd5d4}"
@@ -446,6 +476,16 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
         ))}
       </div>
     );
+    // The two versions of the line, as quiet tabs like the shape tabs.
+    const versionTabs: ReactNode = cfg.alt ? (
+            <div id="drop-version" role="radiogroup" aria-label="Which sequence" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", height: 36, minWidth: 0, borderBottom: `1px solid ${LINE}`, boxSizing: "border-box", backgroundColor: PAGE }}>
+              {cfg.alt.names.map((nm: string, v: number) => {
+                const x = SHS[v][shapeIdx].spots[0];
+                const on = v === ver;
+                return <button key={v} type="button" role="radio" aria-checked={on} data-version={v} aria-label={`${nm}, starting on the ${ivOf(CHORDS[0], OPEN_MIDI[x.s] + x.f)}`} onClick={() => setVer(v)} style={{ minWidth: 0, padding: 0, border: 0, borderRadius: 0, cursor: "pointer", fontFamily: SANS, fontSize: 11.5, fontWeight: on ? 700 : 400, lineHeight: "20px", whiteSpace: "nowrap", color: on ? INK : INK2, backgroundColor: PAGE, boxShadow: on ? `inset 0 -2px 0 ${INK}` : "none", transition: "color 200ms ease, box-shadow 200ms ease" }}>{nm}</button>;
+              })}
+            </div>
+    ) : null;
     const HELPFUL: Helpful[] = __HELPFUL__;
 
     return (
@@ -474,16 +514,22 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
             {onExplore ? null : sc.beats.map((b: Say, i: number) => <div key={`h${card}-${i}`} aria-hidden="true" style={{ gridArea: "1 / 1", alignSelf: "start", visibility: "hidden", display: "flex", flexDirection: "column", gap: 4 }}>{beatDots}{head(sc.head)}{line(b.text)}</div>)}
           </div>
 
-          {card === SHAPES || onExplore ? (
-            <div id={onExplore ? "drop-ex-shapes" : "drop-shapes"} style={{ height: 36, display: "flex", alignItems: "center", gap: 8, backgroundColor: PAGE }}>
-              <div style={{ minWidth: 0, flex: 1, backgroundColor: PAGE }}>
-                <Tabs label="Shape" options={SH.map((_: Shape, i: number) => ({ value: String(i), label: `Shape ${i + 1}` }))} value={String(shapeIdx)} onChange={(x: string) => { if (onExplore) setExShape(Number(x)); else { setDir(Number(x) >= bi ? 1 : -1); setBeat(Number(x)); } }} size={11.5} height={36} />
+          {/* The set toggle and the shape tabs: two rows on a phone, one row on a wide screen. */}
+          {(cfg.alt && card !== SCALE) || card === SHAPES || onExplore ? (
+            <div className="lick-tabrow" style={{ backgroundColor: PAGE }}>
+              {cfg.alt && card !== SCALE && !onExplore ? versionTabs : null}
+            {card === SHAPES || onExplore ? (
+              <div id={onExplore ? "drop-ex-shapes" : "drop-shapes"} style={{ height: 36, display: "flex", alignItems: "center", gap: 8, backgroundColor: PAGE }}>
+                <div style={{ minWidth: 0, flex: 1, backgroundColor: PAGE }}>
+                  <Tabs label="Shape" options={SH.map((_: Shape, i: number) => ({ value: String(i), label: `Shape ${i + 1}` }))} value={String(shapeIdx)} onChange={(x: string) => { if (onExplore) setExShape(Number(x)); else { setDir(Number(x) >= bi ? 1 : -1); setBeat(Number(x)); } }} size={11.5} height={36} />
+                </div>
               </div>
+            ) : null}
             </div>
           ) : null}
           {onExplore ? (
             <div style={{ height: 36, display: "flex", alignItems: "center", gap: 10, backgroundColor: PAGE }}>
-              <div style={{ flex: 1 }} />
+              {cfg.alt ? <div style={{ flex: 1, minWidth: 0 }}>{versionTabs}</div> : <div style={{ flex: 1 }} />}
               {pill}
               {settingsToggle}
             </div>
@@ -552,7 +598,7 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
             })}
           </div>
           {scaleBeat
-            ? <button type="button" className="drop-btn" id="drop-hear" aria-pressed={playing} onClick={playShown} style={{ ...btn(false, false), width: "100%", height: 36 }}>{playing ? "■ Stop" : "▶ Hear the scale"}</button>
+            ? <button type="button" className="drop-btn" id="drop-hear" aria-pressed={playing} onClick={playShown} style={{ ...btn(false, false), width: "100%", height: 36 }}>{playing ? "■ Stop" : scaleBeat.at ? "▶ Hear these notes" : "▶ Hear the scale"}</button>
             : (
               <div style={{ display: "flex", flexDirection: "column", gap: 8, backgroundColor: PAGE }}>
                 <div className="lick-walkrow" style={{ backgroundColor: PAGE }}>
