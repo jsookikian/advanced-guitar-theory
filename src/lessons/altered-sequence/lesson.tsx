@@ -40,12 +40,14 @@ export default makeLickLesson({
   groups: GROUPS,
   pieceNames: Array.from({ length: CELLS }, (_: unknown, k: number) => `cell ${k + 1}`),
   chunkTip: "One chip per cell, a beat each. Tap one to play just that cell, or drag across to take a run. The rest dims; Hear it, Loop and the arrows stay inside it.",
-  scale: ({ ip, list, ch }: Words) => [
+  scale: ({ ip, np, list, ch }: Words) => [
     // First the scale where it is usually learned, from the root on string 6 at fret 5 (as in the first altered lick), with the 3 on
     // string 5 a fret below.
     { focus: "all", frets: [5, 8], add: [[5, 4]], text: <>The altered scale, from the {ip("R")} on string 6 at fret 5. Seven notes: {list(["R", "♭9", "♯9", "3", "♭5", "♭13", "♭7"])}.</>, sub: "the scale at fret 5" },
     { focus: ["R", "3", "♭7"], frets: [5, 8], add: [[5, 4]], text: <>The {ip("R")}, {ip("3")} and {ip("♭7")} are the chord, {ch("A7")}. Everything else is tension.</>, sub: "the chord tones" },
     { focus: ["♭9", "♯9", "♭5", "♭13"], frets: [5, 8], add: [[5, 4]], text: <>Both 9s are altered, {ip("♭9")} and {ip("♯9")}, and both 5ths, {ip("♭5")} and {ip("♭13")}: no plain {ip("9")} or {ip("5")}.</>, sub: "the altered notes" },
+    // The four tensions and the ♭7 are E♭ major pentatonic, the major pentatonic a tritone above the root.
+    { focus: ["♭9", "♯9", "♭5", "♭13", "♭7"], frets: [5, 8], add: [[5, 4]], text: <>Add the {ip("♭7")} and those five notes are {np("E♭")} major pentatonic: {np("E♭")} {np("F")} {np("G")} {np("B♭")} {np("C")}. This shape is basically that pentatonic box, a tritone above the {ip("R")}.</>, sub: "E♭ major pentatonic" },
     { focus: "all", text: <>The line lives higher up: the same notes at frets 9 to 13, across all six strings. It runs down from string 2 to string 6.</>, sub: "frets 9 to 13, all six strings" },
     // The ♯9 on string 2, then the 3, ♭5 and ♭13 on string 1: a 4th counted in notes of the scale.
     { focus: [], at: [SOURCE[0], [1, 9], [1, 11], SOURCE[1]], text: <>Up a 4th means four notes of the scale, not five frets. From the {ip("♯9")}: {list(["♯9", "3", "♭5", "♭13"])}.</>, sub: "up a 4th, counted in the scale" },
