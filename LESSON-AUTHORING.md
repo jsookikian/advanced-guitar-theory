@@ -6,7 +6,7 @@ A practical guide for a future session asked to build a new lesson. It records w
 
 - Read, in order: `README.md`, lesson 1's `README.md` and `CONTEXT.md`, then skim `src/lessons/drop-2-chords/` (smaller and cleaner than lesson 1) and `src/shared/`.
 - Layout: `src/lessons/<id>/main.tsx` (mounts `App` into `#root`), `lesson.tsx`, and for pure music logic a `theory.ts` with no React, so tests can load it.
-- `lessons/<id>/lesson.json` holds title, summary, level, order and the `helpful` list ("Helps to know"). `lessons/<id>/README.md` documents the lesson.
+- `lessons/<id>/lesson.json` holds title, summary, level, category, order and the `helpful` list ("Helps to know"). `category` puts the lesson in a catalog section (`chords` for Chords, `lines` for Scales & Lines; the list is `CATEGORIES` in `build.mjs`, and every part of a series shares one). Sections are on the catalog page only: lessons stay at `lessons/<id>/`, because those URLs are shared. `lessons/<id>/README.md` documents the lesson.
 - `node build.mjs` (or `npm run build`) writes `lessons/<id>/index.html` + `app.js` and regenerates the catalog `index.html`. Commit the generated files: Forma Managed serves them as they are.
 - Registering a lesson is just those files: the build discovers every `src/lessons/*/main.tsx`. Never edit the catalog by hand.
 - Preview: the `guitar-theory` preview server (python http.server on :8000), or `npm run serve`. Tests start their own server.

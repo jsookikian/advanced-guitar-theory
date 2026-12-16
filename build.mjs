@@ -1,6 +1,6 @@
 // Builds the lesson site. One lesson = one folder:
 //   src/lessons/<id>/main.tsx      the lesson's React entry (default-exports its App)
-//   lessons/<id>/lesson.json       { title, summary, level, order } for the catalog and the page <title>
+//   lessons/<id>/lesson.json       { title, summary, level, category, order } for the catalog and the page <title>
 // Output (committed, because a Forma Managed space serves files as they are):
 //   lessons/<id>/app.js + index.html, and the catalog at index.html.
 import { build } from "esbuild";
@@ -87,13 +87,29 @@ ${rows}
       </ol>
     </li>`;
 };
-const seen = new Set();
-const items = lessons.flatMap((l) => {
-  if (!l.series) return [entry(l)];
-  if (seen.has(l.series.id)) return [];
-  seen.add(l.series.id);
-  return [seriesEntry(lessons.filter((x) => x.series?.id === l.series.id).sort((a, b) => a.series.part - b.series.part))];
-}).join("\n");
+const items = (list) => {
+  const seen = new Set();
+  return list.flatMap((l) => {
+    if (!l.series) return [entry(l)];
+    if (seen.has(l.series.id)) return [];
+    seen.add(l.series.id);
+    return [seriesEntry(list.filter((x) => x.series?.id === l.series.id).sort((a, b) => a.series.part - b.series.part))];
+  }).join("\n");
+};
+// The catalog's sections, in page order. Each lesson.json names its section with `category`; within a section lessons keep `order`.
+// URLs do not depend on the section: lessons stay at lessons/<id>/, because those links are shared.
+const CATEGORIES = [
+  { id: "chords", title: "Chords" },
+  { id: "lines", title: "Scales & Lines" },
+];
+for (const l of lessons) if (!CATEGORIES.some((c) => c.id === l.category)) throw new Error(`lessons/${l.id}/lesson.json: category must be one of ${CATEGORIES.map((c) => c.id).join(", ")}, not ${JSON.stringify(l.category)}`);
+for (const l of lessons) if (l.series && lessons.some((x) => x.series?.id === l.series.id && x.category !== l.category)) throw new Error(`series ${l.series.id}: every part needs the same category`);
+const sections = CATEGORIES.map((c) => ({ ...c, lessons: lessons.filter((l) => l.category === c.id) })).filter((c) => c.lessons.length).map((c) => `  <section aria-labelledby="cat-${c.id}">
+  <h2 id="cat-${c.id}">${esc(c.title)}</h2>
+  <ul>
+${items(c.lessons)}
+  </ul>
+  </section>`).join("\n");
 writeFileSync("index.html", `<!doctype html>
 <html lang="en">
 <head>
@@ -107,7 +123,9 @@ ${ogMeta({ title: SITE_NAME, desc: CATALOG_DESC, path: "", image: "share.png", a
 body{margin:0;background:#fdfcfb;color:#4d3533;font-family:'KMR Melange Grotesk',-apple-system,'Helvetica Neue',Arial,sans-serif}
 main{max-width:640px;margin:0 auto;padding:12px 16px 32px}
 h1{font-family:Aime,Georgia,serif;font-weight:400;font-size:22px;line-height:26px;letter-spacing:-.5px;margin:0}
-.lede{font-size:14px;line-height:20px;font-weight:350;color:#806a68;margin:4px 0 16px}
+.lede{font-size:14px;line-height:20px;font-weight:350;color:#806a68;margin:4px 0 8px}
+section{margin:0}
+h2{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#806a68;margin:16px 0 8px}
 ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 a{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid #dcd5d4;border-radius:12px;color:inherit;text-decoration:none;transition:border-color 150ms ease}
 a:hover{border-color:#4d3533}
@@ -128,9 +146,7 @@ a:focus-visible{outline:2px solid #0f766e;outline-offset:2px}
 <main>
   <h1>Advanced Guitar Theory</h1>
   <p class="lede">Short, interactive fretboard lessons.</p>
-  <ul>
-${items}
-  </ul>
+${sections}
   <p class="credit">Guitar sounds: FluidR3 GM soundfont by Frank Wen (CC BY 3.0), as packaged by gleitz/midi-js-soundfonts.</p>
 </main>
 </body>

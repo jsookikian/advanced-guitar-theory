@@ -9,6 +9,7 @@
     "summary": "Two triads with no note in common make a six-note scale you build yourself. Each part takes a parent scale, its pairs, and the chords they fit."
   },
   "level": "Advanced",
+  "category": "lines",
   "order": 5,
   "helpful": [
     {
