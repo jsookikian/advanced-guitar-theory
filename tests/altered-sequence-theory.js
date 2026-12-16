@@ -51,6 +51,7 @@ eq(shapes[3].spots.map(x => `${6 - x.s}:${x.f}`), L.SOURCE.map(([s, f]) => `${s}
 eq(L.HOME, 0, 'the lesson teaches Shape 1, root position');
 eq(shapes[0].spots.filter(x => x.s === 0).map(x => x.f).includes(5), true, 'root position: the R on string 6 at fret 5');
 eq(`${6 - shapes[0].spots[27].s}:${shapes[0].spots[27].f}`, '6:5', 'root position ends on the R at string 6 fret 5');
+for (const [nm, sp] of [['A', shapes[0].spots], ['B', T.shapesFor(L.LICK, L.LOWER)[0].spots]]) eq(sp.filter(x => S0[x.s] + x.f === 63).map(x => `${6 - x.s}:${x.f}`).every(k => k === '3:8') && sp.some(x => S0[x.s] + x.f === 63), true, `root position, Sequence ${nm}: the ♭5 on string 3 fret 8`);
 eq(shapes[0].spots.filter((_, i) => i % 4 === 0).map(x => T.ivOf(chord, S0[x.s] + x.f)).join(' '), '♭7 ♭5 ♯9 R ♭13 3 ♭9', 'root position starts');
 eq(shapes[6].spots.map(x => `${6 - x.s}:${x.f - 12}`), T.shapesFor(L.LICK, [{ shift: -12, p: 2, stretch: true, steps: 3 }])[0].spots.map(x => `${6 - x.s}:${x.f}`), 'Shape 7 is the F shape at frets 2-6, an octave up');
 eq(shapes.map(s => NAMES[T.pc(S0[s.spots[0].s] + s.spots[0].f)]).join(' '), 'G A B♭ C D♭ E♭ F', 'shapes climb the neck, each starting one scale note higher');

@@ -14,13 +14,13 @@ The starts fall by 3rds, so they skip every other note. In root position Sequenc
 
 ## Shapes
 
-Seven shapes, numbered up the neck from root position, each starting one scale note higher: G 4-8 (Shape 1, root position, the home shape the Scale and Lick steps show), A 6-10, B♭ 8-12, C 9-13 (Shape 4, the line as written), D♭ 11-15, E♭ 13-17, F 14-18 (the F shape at frets 2-6, an octave up, so the set starts at root position). Shapes 1 to 3 are an octave below the written line. No position has more than three scale notes on a string (four is too many to teach from); the only note outside a position is Sequence B's last.
+Seven shapes, numbered up the neck from root position, each starting one scale note higher: G 4-8 (Shape 1, root position, the home shape the Scale and Lick steps show; its ♭5 is on string 3 fret 8, not string 2 fret 4, so the hand stays at frets 5-8 apart from the 3 on string 5 fret 4), A 6-10, B♭ 8-12, C 9-13 (Shape 4, the line as written), D♭ 11-15, E♭ 13-17, F 14-18 (the F shape at frets 2-6, an octave up, so the set starts at root position). Shapes 1 to 3 are an octave below the written line. No position has more than three scale notes on a string (four is too many to teach from); the only note outside a position is Sequence B's last.
 
 ## Steps
 
 | # | Chip | Beats | Teaches |
 |---|---|---|---|
-| 1 | Scale | 6 | The scale in root position, frets 4-8, root on string 6 fret 5, the 3 on string 5 fret 4 (all, chord tones, altered notes, which with the ♭7 are E♭ major pentatonic); up a 4th diatonically (♭7 R ♭9 ♯9, numbered; from the ♭5 it is a tritone); the cell and its F triad |
+| 1 | Scale | 6 | The scale in root position, frets 5-8, root on string 6 fret 5, the 3 on string 5 fret 4 (all, chord tones, altered notes, which with the ♭7 are E♭ major pentatonic); up a 4th diatonically (♭7 R ♭9 ♯9, numbered; from the ♭5 it is a tritone); the cell and its F triad |
 | 2 | Lick | 8 | The whole line, then built up cell 1 to cell 7 (earlier cells stay half lit, `buildUp`), each with its intervals and its triad (own words for each sequence) |
 | 3 | Shapes | 7 | Each shape: start, end, frets, any reach |
 | 4 | Explore | 1 | Shape tabs, Sequence A / B, arrows, and how to make your own cells |

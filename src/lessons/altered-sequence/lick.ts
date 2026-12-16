@@ -35,7 +35,15 @@ export const LICK: Lick = {
 // 13. Shapes 1 to 3 are an octave below where the line is written, so they stay on the neck. Every position has at most three scale
 // notes on a string (four is too many to teach from); only the other set's last note reaches below it, to finish the line.
 const at = (steps: number, p: number, shift = 0): ShapeDef => ({ shift, p, stretch: true, steps });
-export const SHAPES: ShapeDef[] = [at(4, 4, -12), at(5, 6, -12), at(6, 8, -12), { ...at(0, 9), note: "the sequence as written" }, at(1, 11), at(2, 13), at(3, 14)];
+// In root position the ♭5 is played on string 3 at fret 8, not string 2 at fret 4, so the hand stays at frets 5 to 8 (only the 3 on
+// string 5 sits a fret below).
+const FLAT5_ON_3 = (fr: [number, number][]): [number, number][] => fr.map(([str, f]): [number, number] => (str === 2 && f === 4 ? [3, 8] : [str, f]));
+const pinned = (d: ShapeDef): ShapeDef => {
+  const spots = fitAt(transposeIn(LICK, d.steps ?? 0).map((m: number) => m + d.shift), d.p, true);
+  if (!spots) throw new Error(`no fingering at fret ${d.p}`);
+  return { ...d, frets: FLAT5_ON_3(spots.map((x: Spot): [number, number] => [6 - x.s, x.f])) };
+};
+export const SHAPES: ShapeDef[] = [pinned(at(4, 4, -12)), at(5, 6, -12), at(6, 8, -12), { ...at(0, 9), note: "the sequence as written" }, at(1, 11), at(2, 13), at(3, 14)];
 export const HOME = 0;
 
 // The other set: in each shape's hand position, the sequence started one scale step lower (from the ♭13 in Shape 1 instead of the ♭7), so
@@ -50,7 +58,7 @@ const reachLast = (d: ShapeDef): ShapeDef => {
   const spots = all ?? [...body, { s: 0, f: ps[ps.length - 1] - OPEN_MIDI[0] }];
   return { ...d, steps, note: undefined, frets: spots.map((x: Spot): [number, number] => [6 - x.s, x.f]) };
 };
-export const LOWER: ShapeDef[] = SHAPES.map(reachLast);
+export const LOWER: ShapeDef[] = SHAPES.map(reachLast).map((d: ShapeDef, i: number): ShapeDef => (i === 0 && d.frets ? { ...d, frets: FLAT5_ON_3(d.frets) } : d));
 
 // One piece per cell, a beat each.
 export const GROUPS: [number, number][] = Array.from({ length: CELLS }, (_: unknown, k: number): [number, number] => [4 * k, 4 * k + 4]);
