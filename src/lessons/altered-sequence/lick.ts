@@ -33,13 +33,13 @@ export const LICK: Lick = {
 // neck from root position: Shape 1 (frets 4 to 8, the root on string 6 at fret 5) starts on G, the ♭7, and each shape starts one scale
 // note higher. Shape 1 is the one the lesson teaches (`HOME`); Shape 4 is the line as first written (SOURCE), from the ♯9 at frets 9 to
 // 13. Shapes 1 to 3 are an octave below where the line is written, so they stay on the neck. Every position has at most three scale
-// notes on a string (four is too many to teach from); only the other set's last note reaches below it, to finish the line.
+// notes on a string (four is too many to teach from), and neither set reaches outside it.
 const at = (steps: number, p: number, shift = 0): ShapeDef => ({ shift, p, stretch: true, steps });
 // In root position the ♭5 is played on string 3 at fret 8, not string 2 at fret 4, so the hand stays at frets 5 to 8 (only the 3 on
 // string 5 sits a fret below).
 const FLAT5_ON_3 = (fr: [number, number][]): [number, number][] => fr.map(([str, f]): [number, number] => (str === 2 && f === 4 ? [3, 8] : [str, f]));
-const pinned = (d: ShapeDef): ShapeDef => {
-  const spots = fitAt(transposeIn(LICK, d.steps ?? 0).map((m: number) => m + d.shift), d.p, true);
+const pinned = (d: ShapeDef, lick: Lick = LICK): ShapeDef => {
+  const spots = fitAt(transposeIn(lick, d.steps ?? 0).map((m: number) => m + d.shift), d.p, true);
   if (!spots) throw new Error(`no fingering at fret ${d.p}`);
   return { ...d, frets: FLAT5_ON_3(spots.map((x: Spot): [number, number] => [6 - x.s, x.f])) };
 };
@@ -47,18 +47,14 @@ export const SHAPES: ShapeDef[] = [pinned(at(4, 4, -12)), at(5, 6, -12), at(6, 8
 export const HOME = 0;
 
 // The other set: in each shape's hand position, the sequence started one scale step lower (from the ♭13 in Shape 1 instead of the ♭7), so
-// its cells start on the notes the first set skips. Every note but the last fits the position; the last, on string 6, is reached for
-// below it unless it fits as it is.
-const reachLast = (d: ShapeDef): ShapeDef => {
-  const steps = (d.steps ?? 0) - 1;
-  const ps = transposeIn(LICK, steps).map((m: number) => m + d.shift);
-  const all = fitAt(ps, d.p, true);
-  const body = all ?? fitAt(ps.slice(0, -1), d.p, true);
-  if (!body) throw new Error(`the lower set does not fit at fret ${d.p}`);
-  const spots = all ?? [...body, { s: 0, f: ps[ps.length - 1] - OPEN_MIDI[0] }];
-  return { ...d, steps, note: undefined, frets: spots.map((x: Spot): [number, number] => [6 - x.s, x.f]) };
-};
-export const LOWER: ShapeDef[] = SHAPES.map(reachLast).map((d: ShapeDef, i: number): ShapeDef => (i === 0 && d.frets ? { ...d, frets: FLAT5_ON_3(d.frets) } : d));
+// its cells start on the notes the first set skips. Its last note would fall below the hand position, so the line stops a note early:
+// 27 notes, the last cell three notes long, its last note held to the end of bar 2 (in Shape 1 the ♭9 on string 6 at fret 6).
+export const LICK_B: Lick = { chords: LICK.chords, notes: LICK.notes.slice(0, -1).map((n: LickNote, i: number, ns: LickNote[]): LickNote => (i === ns.length - 1 ? { ...n, len: 32 - n.at } : n)) };
+export const LOWER: ShapeDef[] = SHAPES.map((d: ShapeDef, i: number): ShapeDef => {
+  const def: ShapeDef = { shift: d.shift, p: d.p, stretch: true, steps: (d.steps ?? 0) - 1 };
+  return i === 0 ? pinned(def, LICK_B) : def;
+});
 
 // One piece per cell, a beat each.
 export const GROUPS: [number, number][] = Array.from({ length: CELLS }, (_: unknown, k: number): [number, number] => [4 * k, 4 * k + 4]);
+export const GROUPS_B: [number, number][] = GROUPS.map(([a, z]: [number, number]): [number, number] => [a, Math.min(z, LICK_B.notes.length)]);

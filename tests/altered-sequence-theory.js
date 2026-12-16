@@ -51,7 +51,7 @@ eq(shapes[3].spots.map(x => `${6 - x.s}:${x.f}`), L.SOURCE.map(([s, f]) => `${s}
 eq(L.HOME, 0, 'the lesson teaches Shape 1, root position');
 eq(shapes[0].spots.filter(x => x.s === 0).map(x => x.f).includes(5), true, 'root position: the R on string 6 at fret 5');
 eq(`${6 - shapes[0].spots[27].s}:${shapes[0].spots[27].f}`, '6:5', 'root position ends on the R at string 6 fret 5');
-for (const [nm, sp] of [['A', shapes[0].spots], ['B', T.shapesFor(L.LICK, L.LOWER)[0].spots]]) eq(sp.filter(x => S0[x.s] + x.f === 63).map(x => `${6 - x.s}:${x.f}`).every(k => k === '3:8') && sp.some(x => S0[x.s] + x.f === 63), true, `root position, Sequence ${nm}: the ♭5 on string 3 fret 8`);
+for (const [nm, sp] of [['A', shapes[0].spots], ['B', T.shapesFor(L.LICK_B, L.LOWER)[0].spots]]) eq(sp.filter(x => S0[x.s] + x.f === 63).map(x => `${6 - x.s}:${x.f}`).every(k => k === '3:8') && sp.some(x => S0[x.s] + x.f === 63), true, `root position, Sequence ${nm}: the ♭5 on string 3 fret 8`);
 eq(shapes[0].spots.filter((_, i) => i % 4 === 0).map(x => T.ivOf(chord, S0[x.s] + x.f)).join(' '), '♭7 ♭5 ♯9 R ♭13 3 ♭9', 'root position starts');
 eq(shapes[6].spots.map(x => `${6 - x.s}:${x.f - 12}`), T.shapesFor(L.LICK, [{ shift: -12, p: 2, stretch: true, steps: 3 }])[0].spots.map(x => `${6 - x.s}:${x.f}`), 'Shape 7 is the F shape at frets 2-6, an octave up');
 eq(shapes.map(s => NAMES[T.pc(S0[s.spots[0].s] + s.spots[0].f)]).join(' '), 'G A B♭ C D♭ E♭ F', 'shapes climb the neck, each starting one scale note higher');
@@ -71,28 +71,31 @@ shapes.forEach((sh, k) => {
   if (new Set(box.map(b => b.midi)).size !== box.length) F(`shape ${k + 1} scale box shows a pitch twice`);
 });
 
-// 5. The other set: in every shape's position, the sequence one scale step lower. Every note but the last sits in the shape's frets; the
-// last is on string 6, at most two frets below. In Shape 1 it starts on the ♭13 (string 2 fret 6) and ends on the ♭7 at fret 3.
-const lower = T.shapesFor(L.LICK, L.LOWER);
+// 5. The other set: in every shape's position, the sequence one scale step lower, stopping a note early so nothing falls outside the
+// position. 27 notes, the last held to the end of bar 2. In Shape 1 it starts on the ♭13 (string 2 fret 6) and ends on the ♭9 at fret 6.
+const lb = L.LICK_B.notes;
+eq(lb.length, 27, 'the other set is a note shorter');
+eq(lb.map(n => n.midi), notes.slice(0, 27).map(n => n.midi), 'the other set is the line without its last note (before moving a step)');
+eq(lb[26].at + lb[26].len, 32, 'and its last note is held to the end of bar 2');
+eq(L.GROUPS_B[6], [24, 27], 'its last cell is three notes');
+const lower = T.shapesFor(L.LICK_B, L.LOWER);
 lower.forEach((lw, k) => {
-  const up = shapes[k], want = T.transposeIn(L.LICK, up.steps - 1).map(m => m + up.shift);
+  const up = shapes[k], want = T.transposeIn(L.LICK_B, up.steps - 1).map(m => m + up.shift);
   lw.spots.forEach((x, i) => { if (S0[x.s] + x.f !== want[i]) F(`lower set, shape ${k + 1} note ${i + 1} is not one step below`); });
-  lw.spots.slice(0, -1).forEach((x, i) => { if (x.f < up.lo || x.f > up.hi) F(`lower set, shape ${k + 1} note ${i + 1} at fret ${x.f} is outside ${up.lo}-${up.hi}`); });
-  const last = lw.spots[lw.spots.length - 1];
-  if (last.s !== 0 || last.f < up.lo - 2 || last.f > up.hi) F(`lower set, shape ${k + 1} last note at ${6 - last.s}:${last.f}`);
+  lw.spots.forEach((x, i) => { if (x.f < up.lo || x.f > up.hi) F(`lower set, shape ${k + 1} note ${i + 1} at fret ${x.f} is outside ${up.lo}-${up.hi}`); });
   const placed = new Map();
   lw.spots.forEach(x => { const m = S0[x.s] + x.f, w = x.s + ':' + x.f; if (placed.has(m) && placed.get(m) !== w) F(`lower set, shape ${k + 1} plays ${m} in two places`); placed.set(m, w); });
 });
-// Three notes per string at most: in each shape's scale box, and in each set's line (bar the other set's last note, reached for below).
+// Three notes per string at most: in each shape's scale box, and in each set's line.
 const perString = spots => Math.max(...[0, 1, 2, 3, 4, 5].map(st => new Set(spots.filter(x => x.s === st).map(x => x.f)).size));
 shapes.forEach((sh, k) => {
   if (perString(T.scaleBox(chord, sh.lo, sh.hi)) > 3) F(`shape ${k + 1} scale box has four notes on a string`);
   if (perString(sh.spots) > 3) F(`shape ${k + 1} line has four notes on a string`);
-  if (perString(lower[k].spots.slice(0, -1)) > 3) F(`shape ${k + 1} other set has four notes on a string`);
+  if (perString(lower[k].spots) > 3) F(`shape ${k + 1} other set has four notes on a string`);
 });
 const home = lower[L.HOME].spots;
 eq(`${6 - home[0].s}:${home[0].f} ${T.ivOf(chord, S0[home[0].s] + home[0].f)}`, '2:6 ♭13', 'the other set starts on the ♭13');
-eq(`${6 - home[27].s}:${home[27].f} ${T.ivOf(chord, S0[home[27].s] + home[27].f)}`, '6:3 ♭7', 'and reaches to fret 3 for its last note');
+eq(`${6 - home[26].s}:${home[26].f} ${T.ivOf(chord, S0[home[26].s] + home[26].f)}`, '6:6 ♭9', 'and ends on the ♭9 at string 6 fret 6');
 eq(home.filter((_, i) => i % 4 === 0).map(x => T.ivOf(chord, S0[x.s] + x.f)).join(' '), '♭13 3 ♭9 ♭7 ♭5 ♯9 R', 'its starts');
 // The two sets' starts, taken together in the home position, are the scale stepping down.
 const starts = [...shapes[L.HOME].spots, ...home].filter((_, i) => i % 4 === 0).map(x => S0[x.s] + x.f).sort((a, b) => b - a);

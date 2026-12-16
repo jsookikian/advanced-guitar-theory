@@ -56,7 +56,8 @@ export interface LickConfig {
   home?: number;
   // A second version of the line in the same hand positions (the sequence started one scale step lower): its shapes, one per shape in
   // `shapes`, and its own words. A toggle over the board switches between the two, named by `names` ("Sequence A", "Sequence B").
-  alt?: { names: [string, string]; shapes: ShapeDef[]; pieces: (w: Words) => Say[]; whole: (w: Words) => Say; shapeSay: (w: Words, s: Shape, i: number) => ReactNode };
+  // `lick` and `groups`, when given, are the second version's own notes and pieces (it may be a note shorter), for both its shapes and its sound.
+  alt?: { names: [string, string]; shapes: ShapeDef[]; lick?: Lick; groups?: [number, number][]; pieces: (w: Words) => Say[]; whole: (w: Words) => Say; shapeSay: (w: Words, s: Shape, i: number) => ReactNode };
 }
 
 const CH = 36;
@@ -85,7 +86,9 @@ const PIECE_NAMES = (groups: [number, number][], notes: LickNote[]): string[] =>
 });
 
 export function makeLickLesson(cfg: LickConfig): () => ReactNode {
-  const SHS: Shape[][] = [shapesFor(cfg.lick, cfg.shapes), ...(cfg.alt ? [shapesFor(cfg.lick, cfg.alt.shapes)] : [])];
+  const LICKS: Lick[] = [cfg.lick, cfg.alt?.lick ?? cfg.lick];
+  const GROUPS_OF: [number, number][][] = [cfg.groups, cfg.alt?.groups ?? cfg.groups];
+  const SHS: Shape[][] = [shapesFor(cfg.lick, cfg.shapes), ...(cfg.alt ? [shapesFor(LICKS[1], cfg.alt.shapes)] : [])];
   const HOME = cfg.home ?? 0;
   const NOTES = cfg.lick.notes;
   const CHORDS = cfg.lick.chords;
@@ -132,7 +135,7 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
     // The note the walk-through is on, counted in the piece shown (null: not walking).
     const [cur, setCur] = useState<number | null>(null);
     const [loop, setLoop] = useState<boolean>(false);
-    // A run of the lick's pieces (first and last index into cfg.groups) to play over the whole lick; null is all of it.
+    // A run of the lick's pieces (first and last index into GROUPS) to play over the whole lick; null is all of it.
     const [chunk, setChunk] = useState<[number, number] | null>(null);
     const [click, setClick] = useState<number>(() => Math.round(getMetronomeVolume() * 100));
     const [exShape, setExShape] = useState<number>(HOME);
@@ -140,6 +143,9 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
     const [ver, setVer] = useState<number>(0);
     const SH: Shape[] = SHS[ver];
     const V = ver === 1 && cfg.alt ? cfg.alt : cfg;
+    // This version's notes and pieces.
+    const NOTES: LickNote[] = LICKS[ver].notes;
+    const GROUPS: [number, number][] = GROUPS_OF[ver];
     const tutFrom = useRef<{ card: number; beat: number }>({ card: 0, beat: 0 });
     const cardRef = useRef<number>(0);
     const beatRef = useRef<number>(0);
@@ -159,7 +165,7 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
     const scaleSay = cfg.scale(W);
     // The Lick step plays the whole lick first, then takes it a piece at a time.
     const pieceSay = [V.whole(W), ...V.pieces(W)];
-    const COUNTS = [scaleSay.length, cfg.groups.length + 1, SH.length, 1];
+    const COUNTS = [scaleSay.length, GROUPS.length + 1, SH.length, 1];
     const nBeats = COUNTS[card];
     const bi = Math.min(beat, nBeats - 1);
     const onExplore = card === EXPLORE;
@@ -198,7 +204,7 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
     const shapeIdx = card === SHAPES ? bi : card === EXPLORE ? exShape : HOME;
     const shape: Shape = SH[Math.min(shapeIdx, SH.length - 1)];
     const pieceIdx = card === LICK && bi >= 1 ? bi - 1 : -1;
-    const group: [number, number] | null = pieceIdx >= 0 ? cfg.groups[pieceIdx] : null;
+    const group: [number, number] | null = pieceIdx >= 0 ? GROUPS[pieceIdx] : null;
     const chordIdx = group ? NOTES[group[0]].chord : 0;
     const chord: LickChord = CHORDS[chordIdx];
     // The Scale step shows the scale on all six strings (the home shape's root on string 6); behind the lick, only the strings it is played on.
@@ -218,7 +224,7 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
     const scaleBeat = card === SCALE ? scaleSay[bi] : null;
     // The piece the sound controls play: a group in the Lick step; over the whole lick, the chunk picked (a run of pieces) or all of it.
     // Outside the piece the lick's dots dim, and inside it they carry their order numbers.
-    const [pa, pz]: [number, number] = group ?? (chunk ? [cfg.groups[chunk[0]][0], cfg.groups[chunk[1]][1]] : [0, NOTES.length]);
+    const [pa, pz]: [number, number] = group ?? (chunk ? [GROUPS[chunk[0]][0], GROUPS[chunk[1]][1]] : [0, NOTES.length]);
     const pLen = pz - pa;
     const lit = (x: Spot, midi: number): boolean => {
       if (scaleBeat?.at) return scaleBeat.at.some(([str, f]: [number, number]) => same({ s: 6 - str, f }, x));

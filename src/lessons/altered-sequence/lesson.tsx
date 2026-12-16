@@ -5,7 +5,7 @@ import { ivOf, shapesFor } from "../../shared/lick/theory";
 import type { Shape } from "../../shared/lick/theory";
 import { OPEN_MIDI } from "../../shared/drop/theory";
 import { chordSymbol, titleNodes } from "../../shared/notation";
-import { LICK, SHAPES, LOWER, HOME, GROUPS, CELLS } from "./lick";
+import { LICK, LICK_B, SHAPES, LOWER, HOME, GROUPS, GROUPS_B, CELLS } from "./lick";
 
 // Lick Study: a sequence down A altered, a four-note cell repeated a 3rd lower each time, taught in root position (frets 4 to 8), in two
 // sets (from the ♭7, or one step lower, from the ♭13). The notes and the seven hand positions are in lick.ts; the screen is the shared Lick lesson (src/shared/lick). This file is the
@@ -23,13 +23,10 @@ const BOX: { frets: [number, number]; add: [number, number][] } = { frets: [5, 8
 const shapeLine = (w: Words, s: Shape, i: number, lower: boolean): ReactNode => {
   const n = s.spots.length - 1;
   const first = s.spots[0];
-  const last = s.spots[n];
-  const bodyLo = Math.min(...s.spots.slice(0, n).map((x: { f: number }) => x.f));
-  const reach = last.f < bodyLo ? <> Reach down to fret {last.f} for the last note.</> : null;
   const where = <>from the {w.ip(ivAt(s, 0))} at fret {first.f} of string {6 - first.s} down to the {w.ip(ivAt(s, n))}</>;
-  const frets = <>frets {reach ? bodyLo : s.lo} to {s.hi}</>;
+  const frets = <>frets {s.lo} to {s.hi}</>;
   if (i === HOME && !lower) return <>Shape {i + 1} is root position, the one you learned: {frets}, {where}. Each shape starts a note higher.</>;
-  return <>Shape {i + 1}: {where}, {frets}.{reach}</>;
+  return <>Shape {i + 1}: {where}, {frets}.</>;
 };
 
 export default makeLickLesson({
@@ -68,6 +65,8 @@ export default makeLickLesson({
   alt: {
     names: ["Sequence A", "Sequence B"],
     shapes: LOWER,
+    lick: LICK_B,
+    groups: GROUPS_B,
     whole: ({ ip }: Words) => ({ text: <>Sequence B starts one step lower, on the {ip("♭13")}, so its cells start on the notes Sequence A skips. Same seven cells, in a new order.</> }),
     pieces: ({ ip, ch }: Words): Say[] => [
       { text: <>Start on the {ip("♭13")}, up a 4th to the {ip("♭9")}, then an {triad("E♭", "maj")} triad down to the {ip("♭7")} and {ip("♭5")}.</> },
@@ -76,7 +75,7 @@ export default makeLickLesson({
       { text: <>The {ip("♭7")} up to the {ip("♯9")}, then an {triad("F", "maj")} triad down to the {ip("R")} and {ip("♭13")}: the cell Sequence A starts with.</> },
       { text: <>Onto string 5: the {ip("♭5")} up to the {ip("R")}, then a {triad("D♭", "aug")} triad down to the {ip("♭13")} and {ip("3")}.</> },
       { text: <>Onto string 6: the {ip("♯9")} up to the {ip("♭13")}, then a {triad("B♭", "min")} triad down to the {ip("3")} and {ip("♭9")}.</> },
-      { text: <>The last cell: the {ip("R")} up to the {ip("3")}, down to the {ip("♭9")}, then reach to fret 3 for the {ip("♭7")}, held: the whole {ch("A7(♭9)")} chord.</> },
+      { text: <>The last cell is three notes: the {ip("R")} up to the {ip("3")}, then down to the {ip("♭9")}, held. The next note would fall below the shape, so the line stops there.</> },
     ],
     shapeSay: (w: Words, s: Shape, i: number) => shapeLine(w, s, i, true),
   },
