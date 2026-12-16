@@ -1,0 +1,28 @@
+{
+  "title": "Lick Study: Altered Sequence 2",
+  "summary": "Six notes from the first altered lick, run down A altered as a sequence: each cell starts a 4th below the last, across all six strings without moving your hand, in two sequences a scale step apart, then seven places on the neck to play it.",
+  "card": {
+    "title": "Lick Study: Altered Sequence 2",
+    "subtitle": "Six notes of the altered lick, sequenced down in 4ths",
+    "lick": "altered-sequence-2"
+  },
+  "level": "Advanced",
+  "category": "lines",
+  "order": 8,
+  "helpful": [
+    {
+      "topic": "the altered lick",
+      "why": "The cell is notes 8 to 13 of the first altered lick, and the scale is taught there.",
+      "lesson": "altered-lick"
+    },
+    {
+      "topic": "the first altered sequence",
+      "why": "Same idea, a smaller cell: Sequence A and B, the shapes, and building it up a cell at a time.",
+      "lesson": "altered-sequence"
+    },
+    {
+      "topic": "diatonic intervals",
+      "why": "Down a 4th and down a 3rd are counted in notes of the scale, not in frets."
+    }
+  ]
+}

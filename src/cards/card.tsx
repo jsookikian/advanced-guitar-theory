@@ -13,6 +13,7 @@ import { shapesFor, ivOf, pc, windowFor as lickWindow } from "../shared/lick/the
 import type { Spot } from "../shared/lick/theory";
 import { LICK, SHAPES as LICK_SHAPES } from "../lessons/altered-lick/lick";
 import { LICK as SEQ, SHAPES as SEQ_SHAPES, HOME as SEQ_HOME } from "../lessons/altered-sequence/lick";
+import { LICK as SEQ2, SHAPES as SEQ2_SHAPES, HOME as SEQ2_HOME } from "../lessons/altered-sequence-2/lick";
 import type { Lick, ShapeDef } from "../shared/lick/theory";
 import { pairUse, partOf, spots as pairSpots, scaleBox, ivOver, windowFor as pairWindow, triadName, HOME_SET, BLUE, ORANGE } from "../lessons/triad-pairs/theory";
 import type { BoxNote } from "../lessons/triad-pairs/theory";
@@ -43,7 +44,7 @@ function buildQuartal() {
 // A lick card: the lick's home shape (the one its Lick step shows), read as the lesson reads the whole lick: every note over A7(alt) named from A (the root red),
 // the notes it lands on over a later chord (D-7) as dotted rings named over that chord. `lick: true` is the altered lick; a string names
 // another lick lesson.
-const LICKS: Record<string, [Lick, ShapeDef[], number]> = { "altered-lick": [LICK, LICK_SHAPES, 0], "altered-sequence": [SEQ, SEQ_SHAPES, SEQ_HOME] };
+const LICKS: Record<string, [Lick, ShapeDef[], number]> = { "altered-lick": [LICK, LICK_SHAPES, 0], "altered-sequence": [SEQ, SEQ_SHAPES, SEQ_HOME], "altered-sequence-2": [SEQ2, SEQ2_SHAPES, SEQ2_HOME] };
 function buildLick(id: string) {
   const [LICK, LICK_SHAPES, home] = LICKS[id];
   const sh = shapesFor(LICK, LICK_SHAPES)[home];

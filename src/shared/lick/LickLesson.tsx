@@ -40,7 +40,8 @@ export interface LickConfig {
   // `at` lights just those places instead ([string number, fret]), numbered in that order: a line walked through the scale. `frets` shows
   // the scale at other frets than the home shape's (first and last fret), say where the scale is first learned; `add` puts in a note of the
   // shape that falls just outside those frets ([string number, fret]), like the 3 a fret below on string 5.
-  scale: (w: Words) => (Say & { focus: "all" | string[]; at?: [number, number][]; frets?: [number, number]; add?: [number, number][] })[];
+  // Left out, the lesson has no Scale step and opens on the lick (a follow-up lesson whose scale is already taught).
+  scale?: (w: Words) => (Say & { focus: "all" | string[]; at?: [number, number][]; frets?: [number, number]; add?: [number, number][] })[];
   // One sentence per piece of the lick, then one for the whole line.
   pieces: (w: Words) => Say[];
   whole: (w: Words) => Say;
@@ -94,9 +95,12 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
   const CHORDS = cfg.lick.chords;
   const PIECES = cfg.pieceNames ?? PIECE_NAMES(cfg.groups, NOTES);
   const TUT_SEEN = `agt-${cfg.id}-tutorial-seen`;
+  // The first step shown: the Scale step, or the Lick step when there is none.
+  const FIRST = cfg.scale ? SCALE : LICK;
+  const STEPS_SHOWN: number[] = [SCALE, LICK, SHAPES, EXPLORE].filter((c: number) => c >= FIRST);
   const TUT_STEPS: TutStep[] = [
-    { at: [SCALE, 1], live: true, sel: "#drop-board", title: "The fretboard", text: "Seven frets at a time. Each dot is a note of the scale, labelled by its interval, and the root is red. Tap a dot to hear it." },
-    { at: [SCALE, 1], live: true, sel: ".drop-card p", title: "One idea at a time", text: "Read one sentence at a time. Every note and interval in the text is a circle, like the dots on the board." },
+    { at: [FIRST, 1], live: true, sel: "#drop-board", title: "The fretboard", text: "Seven frets at a time. Each dot is a note of the scale, labelled by its interval, and the root is red. Tap a dot to hear it." },
+    { at: [FIRST, 1], live: true, sel: ".drop-card p", title: "One idea at a time", text: "Read one sentence at a time. Every note and interval in the text is a circle, like the dots on the board." },
     { at: [LICK, 1], live: true, sel: "#drop-board", title: "Play in order", text: "The lit dots are this piece of the lick, numbered in playing order. Grey rings are scale notes the lick skips; dotted rings are where it lands on the next chord." },
     { at: [LICK, 1], live: true, sel: "#drop-walk", title: "One note at a time", text: "The arrows play the next or the last note and ring it on the board. Drag the slider to walk through the notes. Hear it then plays on from the ringed note." },
     { at: [LICK, 1], live: true, sel: "#drop-play", title: "Hear it", text: "Plays the piece in rhythm from the ringed note, each dot popping as it sounds. Loop keeps it going round until you stop it. Tempo sets the speed and Click the metronome's volume (0 is off). Space works too." },
@@ -110,9 +114,9 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
   function App(): ReactNode {
     const readSpot = (): { card: number; beat: number } => {
       const m = /^#s(\d+)(?:b(\d+))?$/.exec(window.location.hash);
-      if (!m) return { card: 0, beat: 0 };
+      if (!m) return { card: FIRST, beat: 0 };
       const c = Number(m[1]) - 1;
-      if (!(c >= 0 && c < TOTAL)) return { card: 0, beat: 0 };
+      if (!(c >= FIRST && c < TOTAL)) return { card: FIRST, beat: 0 };
       const b = Number(m[2] ?? 1) - 1;
       return { card: c, beat: b >= 0 ? b : 0 };
     };
@@ -162,7 +166,7 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
       list: (ls: string[]) => ls.map((l: string, i: number) => <span key={i}>{i > 0 ? " " : ""}<Pip label={l} /></span>),
       ch: (t: string) => chordify(t),
     };
-    const scaleSay = cfg.scale(W);
+    const scaleSay = cfg.scale ? cfg.scale(W) : [];
     // The Lick step plays the whole lick first, then takes it a piece at a time.
     const pieceSay = [V.whole(W), ...V.pieces(W)];
     const COUNTS = [scaleSay.length, GROUPS.length + 1, SH.length, 1];
@@ -171,7 +175,7 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
     const onExplore = card === EXPLORE;
 
     const go = (i: number, b = 0): void => {
-      const t = Math.max(0, Math.min(TOTAL - 1, i));
+      const t = Math.max(FIRST, Math.min(TOTAL - 1, i));
       setCard((c: number) => { setDir(t >= c ? 1 : -1); return t; });
       setBeat(b);
     };
@@ -388,8 +392,8 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
 
     const stepShape = (d: number): void => { const t = exShape + d; if (t >= 0 && t < SH.length) setExShape(t); };
     const canShape = (d: number): boolean => { const t = exShape + d; return t >= 0 && t < SH.length; };
-    const next = (): void => { if (bi < nBeats - 1) { setDir(1); setBeat(bi + 1); } else go(card === TOTAL - 1 ? 0 : card + 1); };
-    const prevBeat = (): void => { if (bi > 0) { setDir(-1); setBeat(bi - 1); return; } if (card > 0) go(card - 1, COUNTS[card - 1] - 1); };
+    const next = (): void => { if (bi < nBeats - 1) { setDir(1); setBeat(bi + 1); } else go(card === TOTAL - 1 ? FIRST : card + 1); };
+    const prevBeat = (): void => { if (bi > 0) { setDir(-1); setBeat(bi - 1); return; } if (card > FIRST) go(card - 1, COUNTS[card - 1] - 1); };
     const navRef = useRef<{ next: () => void; prev: () => void; chunked: boolean; chunk: (d: number) => void; play: () => void }>({ next: () => {}, prev: () => {}, chunked: false, chunk: () => {}, play: () => {} });
     navRef.current = { next, prev: prevBeat, chunked, chunk: stepChunk, play: playShown };
     useEffect(() => {
@@ -517,11 +521,11 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
               <h1 style={{ fontFamily: SERIF, fontSize: 22, fontWeight: 400, lineHeight: "26px", letterSpacing: "-0.5px", color: INK, backgroundColor: PAGE, margin: 0 }}>{cfg.title}</h1>
               <a href={SITE_ROOT} style={{ flex: "0 0 auto", fontFamily: SANS, fontSize: 12.5, lineHeight: "16px", color: INK2, backgroundColor: PAGE, textDecoration: "none" }}>{"← All lessons"}</a>
             </div>
-            <nav aria-label="Lesson steps" style={{ display: "grid", gridTemplateColumns: STEP_LABEL.map((lb: string) => `minmax(28px,${lb.length + 2}fr)`).join(" "), gap: 3, backgroundColor: PAGE }}>
-              {STEP_LABEL.map((lb: string, i: number) => (
-                <button key={lb} type="button" className="drop-step" aria-label={`Step ${i + 1} of ${TOTAL}: ${STEP_TITLE[i]}`} aria-current={i === card ? "step" : undefined} onClick={() => go(i)} style={{ display: "flex", flexDirection: "column", alignItems: "stretch", gap: 5, height: 32, minWidth: 0, padding: "2px 0", border: 0, borderRadius: 0, boxShadow: "none", cursor: "pointer", color: INK, backgroundColor: PAGE }}>
+            <nav aria-label="Lesson steps" style={{ display: "grid", gridTemplateColumns: STEPS_SHOWN.map((i: number) => `minmax(28px,${STEP_LABEL[i].length + 2}fr)`).join(" "), gap: 3, backgroundColor: PAGE }}>
+              {STEPS_SHOWN.map((i: number, n: number) => (
+                <button key={i} type="button" className="drop-step" aria-label={`Step ${n + 1} of ${STEPS_SHOWN.length}: ${STEP_TITLE[i]}`} aria-current={i === card ? "step" : undefined} onClick={() => go(i)} style={{ display: "flex", flexDirection: "column", alignItems: "stretch", gap: 5, height: 32, minWidth: 0, padding: "2px 0", border: 0, borderRadius: 0, boxShadow: "none", cursor: "pointer", color: INK, backgroundColor: PAGE }}>
                   <span style={{ display: "block", height: 4, borderRadius: 2, backgroundColor: i <= card ? TEAL : LINE, transition: "background-color 300ms ease" }} />
-                  <span style={{ display: "block", fontFamily: SANS, fontSize: 11, lineHeight: "14px", fontWeight: i === card ? 600 : 400, whiteSpace: "nowrap", overflow: "hidden", textAlign: "center", color: i === card ? INK : INK2, backgroundColor: PAGE }}>{lb}</span>
+                  <span style={{ display: "block", fontFamily: SANS, fontSize: 11, lineHeight: "14px", fontWeight: i === card ? 600 : 400, whiteSpace: "nowrap", overflow: "hidden", textAlign: "center", color: i === card ? INK : INK2, backgroundColor: PAGE }}>{STEP_LABEL[i]}</span>
                 </button>
               ))}
             </nav>

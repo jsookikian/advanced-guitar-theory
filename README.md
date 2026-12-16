@@ -10,6 +10,7 @@ Short, interactive fretboard lessons for players who already know their pentaton
 | Chord Study: Quartal Voicings | `lessons/quartal-chords/` |
 | Lick Study: Altered Dominant | `lessons/altered-lick/` |
 | Lick Study: Altered Sequence | `lessons/altered-sequence/` |
+| Lick Study: Altered Sequence 2 | `lessons/altered-sequence-2/` |
 
 Writing a new lesson? Read `LESSON-AUTHORING.md` first: shared pieces, design rules, theory pitfalls, tests and a checklist.
 
