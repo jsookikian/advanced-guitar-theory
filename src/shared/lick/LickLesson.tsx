@@ -50,6 +50,8 @@ export interface LickConfig {
   // Names for the pieces ("cell 1"), when counting beats and bars does not fit the lick; and the tutorial's words for the chunk chips.
   pieceNames?: string[];
   chunkTip?: string;
+  // The Lick step builds the line up: the pieces already taught stay lit at half strength behind the new one.
+  buildUp?: boolean;
   // The shape the Scale and Lick steps show (and Explore opens on); Shape 1 by default.
   home?: number;
   // A second version of the line in the same hand positions (the sequence started one scale step lower): its shapes, one per shape in
@@ -232,6 +234,8 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
       // A long chunk can pass a dot many times: show the first two and a +.
       return ns.length ? (ns.length > 2 ? `${ns[0]},${ns[1]}+` : ns.join(",")) : undefined;
     };
+    // Built up, a dot played in an earlier piece (and not in this one) stays half lit.
+    const taught = (x: Spot): boolean => { if (!cfg.buildUp || !group) return false; for (let i = 0; i < pa; i++) if (same(shape.spots[i], x)) return true; return false; };
     const curSpot: Spot | null = cur !== null && !scaleBeat && cur < pLen ? shape.spots[pa + cur] : null;
     const voices: Voice[] = dots.map((x: Spot): Voice => {
       const midi = OPEN_MIDI[x.s] + x.f;
@@ -242,7 +246,7 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
       const uses = NOTES.map((n: LickNote, i: number) => (same(shape.spots[i], x) ? n.chord : -1)).filter((ci: number) => ci >= 0);
       const landing = !group && !scaleBeat && uses.length > 0 && !uses.includes(0);
       const c: LickChord = group || scaleBeat ? chord : landing ? CHORDS[uses[0]] : CHORDS[0];
-      return { s: x.s, f: x.f, fill: !landing && pc(midi - c.root) === 0 ? RED : INK, label: intervals ? ivOf(c, midi) : noteName(midi), op: on ? 1 : 0.2, halo: false, ring: curSpot !== null && same(curSpot, x), dashed: landing, num: on ? order(x) : undefined };
+      return { s: x.s, f: x.f, fill: !landing && pc(midi - c.root) === 0 ? RED : INK, label: intervals ? ivOf(c, midi) : noteName(midi), op: on ? 1 : taught(x) ? 0.55 : 0.2, halo: false, ring: curSpot !== null && same(curSpot, x), dashed: landing, num: on ? order(x) : undefined };
     });
     // Behind the lick, the rest of the scale in this shape: grey rings named over the first chord, so the lick reads as notes picked from it.
     // A pitch the lick plays is not repeated, so each pitch still has one place.

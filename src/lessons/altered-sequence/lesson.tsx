@@ -40,6 +40,7 @@ export default makeLickLesson({
   groups: GROUPS,
   pieceNames: Array.from({ length: CELLS }, (_: unknown, k: number) => `cell ${k + 1}`),
   chunkTip: "One chip per cell, a beat each. Tap one to play just that cell, or drag across to take a run. The rest dims; Hear it, Loop and the arrows stay inside it.",
+  buildUp: true,
   scale: ({ ip, np, list, ch }: Words) => [
     // First the scale where it is usually learned, from the root on string 6 at fret 5 (as in the first altered lick), with the 3 on
     // string 5 a fret below.
@@ -62,7 +63,7 @@ export default makeLickLesson({
     { text: <>The {ip("♭7")} up to the {ip("♯9")}, then an {triad("F", "maj")} triad down to the {ip("♭13")} on string 6.</> },
     { text: <>The last cell: the {ip("♭5")} up to the {ip("R")}, then a {triad("D♭", "aug")} triad down to the {ip("3")}, held. It ends on a chord tone.</> },
   ],
-  whole: () => ({ text: <>First, the whole line in rhythm: seven cells of four 16ths, one cell a beat, from string 2 down to string 6. Then Continue takes it a cell at a time.</> }),
+  whole: () => ({ text: <>First, the whole line in rhythm: seven cells of four 16ths, one cell a beat, from string 2 down to string 6. Then Continue builds it up a cell at a time.</> }),
   shapeSay: (w: Words, s: Shape, i: number) => shapeLine(w, s, i, false),
   alt: {
     names: ["Sequence A", "Sequence B"],

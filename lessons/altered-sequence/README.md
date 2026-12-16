@@ -21,7 +21,7 @@ Seven shapes, numbered up the neck, each starting one scale note higher: F 2-6, 
 | # | Chip | Beats | Teaches |
 |---|---|---|---|
 | 1 | Scale | 7 | The scale at fret 5, root on string 6, with the 3 on string 5 fret 4 (all, chord tones, altered notes, which with the ♭7 are E♭ major pentatonic); then the line's box at frets 9-13; up a 4th diatonically (♯9 3 ♭5 ♭13, numbered; from the 3 it is a tritone); the cell and its triad |
-| 2 | Lick | 8 | The whole line, then cell 1 to cell 7, each with its intervals and its triad (own words for each sequence) |
+| 2 | Lick | 8 | The whole line, then built up cell 1 to cell 7 (earlier cells stay half lit, `buildUp`), each with its intervals and its triad (own words for each sequence) |
 | 3 | Shapes | 7 | Each shape: start, end, frets, any reach |
 | 4 | Explore | 1 | Shape tabs, Sequence A / B, arrows, and how to make your own cells |
 
