@@ -8,6 +8,8 @@ import { LICK, SHAPES, GROUPS } from "./lick";
 
 // Lick Study: an altered line over A7(alt) resolving to D-7. The lick and its seven hand positions are in lick.ts; the screen is the shared Lick
 // lesson (src/shared/lick). This file is the lesson's own words.
+// The scale step's box is frets 5 to 8 from the root on string 6; its 3 on string 5 sits a fret below, at fret 4.
+const STRING5_3: [number, number][] = [[5, 4]];
 const strs = (s: Shape): string => `strings ${6 - Math.min(...s.strings)} to ${6 - Math.max(...s.strings)}`;
 // Which piece of the lick note i is in ("the pickup", "beat 2", "bar 2"), for naming the notes a shape moves.
 const pieceOf = (i: number): string => {
@@ -54,11 +56,11 @@ export default makeLickLesson({
   shapes: SHAPES,
   groups: GROUPS,
   scale: ({ ip, np, list, ch }: Words) => [
-    { focus: "all", text: <>This lick is from the middle of Robben Ford’s solo on “Help the Poor”. Over the {ch("A7(alt)")} bar, every note comes from one scale: A altered.</>, sub: "where the lick lives, frets 5 to 8" },
-    { focus: ["R", "3", "♭7"], text: <>Start with the chord. The {ip("R")}, {ip("3")} and {ip("♭7")} are what make it {ch("A7")}, and the scale keeps all three.</>, sub: "the chord tones" },
-    { focus: ["♭9", "♯9", "♭5", "♭13"], text: <>Everything else is tension. Instead of a plain {ip("9")} you get both {ip("♭9")} and {ip("♯9")}; instead of a plain {ip("5")}, both {ip("♭5")} and {ip("♭13")}. That is the “alt”.</>, sub: "the altered notes" },
-    { focus: "all", text: <>Seven notes: {list(["R", "♭9", "♯9", "3", "♭5", "♭13", "♭7"])}. They are the notes of {np("B♭")} melodic minor, so if you know that shape, you know this one.</>, sub: "the whole scale" },
-    { focus: ["♭9", "♯9", "♭5", "♭13"], text: <>The tension pulls toward {ch("D-7")}: {np("B♭")} falls a half step to {np("A")}, and {np("E♭")} to {np("D", "D")}. {np("C")} and {np("F")} are already in {ch("D-7")}.</>, sub: "where the tension goes" },
+    { add: STRING5_3, focus: "all", text: <>This lick is from the middle of Robben Ford’s solo on “Help the Poor”. Over the {ch("A7(alt)")} bar, every note comes from one scale: A altered.</>, sub: "where the lick lives, frets 5 to 8" },
+    { add: STRING5_3, focus: ["R", "3", "♭7"], text: <>Start with the chord. The {ip("R")}, {ip("3")} and {ip("♭7")} are what make it {ch("A7")}, and the scale keeps all three.</>, sub: "the chord tones" },
+    { add: STRING5_3, focus: ["♭9", "♯9", "♭5", "♭13"], text: <>Everything else is tension. Instead of a plain {ip("9")} you get both {ip("♭9")} and {ip("♯9")}; instead of a plain {ip("5")}, both {ip("♭5")} and {ip("♭13")}. That is the “alt”.</>, sub: "the altered notes" },
+    { add: STRING5_3, focus: "all", text: <>Seven notes: {list(["R", "♭9", "♯9", "3", "♭5", "♭13", "♭7"])}. They are the notes of {np("B♭")} melodic minor, so if you know that shape, you know this one.</>, sub: "the whole scale" },
+    { add: STRING5_3, focus: ["♭9", "♯9", "♭5", "♭13"], text: <>The tension pulls toward {ch("D-7")}: {np("B♭")} falls a half step to {np("A")}, and {np("E♭")} to {np("D", "D")}. {np("C")} and {np("F")} are already in {ch("D-7")}.</>, sub: "where the tension goes" },
   ],
   pieces: ({ ip, list, ch }: Words): Say[] => [
     { text: <>The pickup: the {ip("♯9")} down to the {ip("R")}. The grey rings are the rest of the scale, notes the lick skips.</> },
