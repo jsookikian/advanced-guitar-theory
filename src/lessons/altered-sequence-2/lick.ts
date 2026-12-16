@@ -2,17 +2,21 @@ import { LABELS, ALTERED, transposeIn, fitAt } from "../../shared/lick/theory";
 import type { Lick, LickChord, LickNote, ShapeDef, Spot } from "../../shared/lick/theory";
 
 // A second sequence down A altered (A B♭ C D♭ E♭ F G), from notes 8 to 13 of the first altered lick: ♯9 ♭7 ♯9 R ♭13 ♭5 (C G C A F E♭,
-// string 1 fret 8 to string 3 fret 8). Every move is counted in notes of the scale: down a 4th, back up, then down a 3rd, a 3rd and a step.
-// The next cell starts on the note the cell leapt down to, a 4th below its start, so the starts fall by 4ths: ♯9 ♭7 3 R. Four cells in
-// root position (frets 4 to 8), from string 1 down to string 6, ending on the ♯9 at string 6 fret 8. Over A7(alt) only.
-export const CELL = [0, -3, 0, -2, -4, -5];
+// string 1 fret 8 to string 3 fret 8). Two cells in turn, every move counted in notes of the scale. The first leaps a 4th: down a 4th, back
+// up, then down a 3rd, a 3rd and a step. The second leaps a 3rd: down a 3rd, back up, then down a step, a 3rd and a step. Each cell starts a
+// 4th below the last, so the starts fall by 4ths: ♯9 ♭7 3 R. Four cells in root position (frets 4 to 8), from string 1 down to string 5,
+// ending on the 3 at string 5 fret 4. Over A7(alt) only.
+export const MOVES: number[][] = [
+  [0, -3, 0, -2, -4, -5],
+  [0, -2, 0, -1, -3, -4],
+];
 export const NEXT = -3;
 export const CELLS = 4;
 // Scale steps from A4 to the first note (C5), and the scale's notes in semitones above A.
 const START = 2;
 const STEP = [0, 1, 3, 4, 6, 8, 10];
 const pitch = (d: number): number => 69 + 12 * Math.floor(d / 7) + STEP[((d % 7) + 7) % 7];
-export const DEGREES: number[] = Array.from({ length: CELLS }, (_: unknown, k: number) => CELL.map((c: number) => START + NEXT * k + c)).flat();
+export const DEGREES: number[] = Array.from({ length: CELLS }, (_: unknown, k: number) => MOVES[k % 2].map((c: number) => START + NEXT * k + c)).flat();
 
 // The rhythm, "ba ba-da-da-da-da": each cell is a 16th, a 16th rest, five 16ths and a 16th rest, so a cell fills half a bar and the line
 // is two bars. Times in 16ths; the last note is held to the end of bar 2.

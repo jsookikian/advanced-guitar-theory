@@ -4,7 +4,7 @@ A second sequence down A altered over A7(alt), from notes 8 to 13 of the first a
 
 ## The line
 
-The cell is notes 8 to 13 of the first altered lick: ♯9 ♭7 ♯9 R ♭13 ♭5 (C G C A F E♭, string 1 fret 8 to string 3 fret 8). Counted in notes of the scale: down a 4th, back up, down a 3rd, a 3rd and a step. Notes 3 to 5 are a triad of the scale from the top. The next cell starts on the note the cell leapt down to, a 4th below its start, so the starts fall by 4ths: ♯9 ♭7 3 R. Four cells, from string 1 down to string 6, ending on the ♯9 at string 6 fret 8. Triads: F, C-, G°, D♭+. No resolution: it loops over A7(alt).
+The cell is notes 8 to 13 of the first altered lick: ♯9 ♭7 ♯9 R ♭13 ♭5 (C G C A F E♭, string 1 fret 8 to string 3 fret 8). Counted in notes of the scale: down a 4th, back up, down a 3rd, a 3rd and a step; notes 3 to 5 are a triad of the scale from the top. It takes turns with a cell that leaps a 3rd: down a 3rd, back up, down a step, a 3rd and a step (the second is ♭7 ♭5 ♭7 ♭13 3 ♯9). Each cell starts a 4th below the last, so the starts fall by 4ths: ♯9 ♭7 3 R. Four cells, from string 1 down to string 5, ending on the 3 at string 5 fret 4. Cells 1 and 3 hold the triads F and G°. No resolution: it loops over A7(alt).
 
 It follows the first altered lick, so there is no Scale step (the engine leaves it out when `scale` is not given): the lesson opens on the line.
 
@@ -14,7 +14,7 @@ It follows the first altered lick, so there is no Scale step (the engine leaves 
 
 ## Sequence A and Sequence B
 
-Sequence B is the line one scale step lower, from the ♭9 (string 1 fret 6): its cells start ♭9 ♭13 ♯9 ♭7, a step below Sequence A's. Its last two cells are Sequence A's first two an octave lower. It fits every hand position as it is.
+Sequence B is the line one scale step lower, from the ♭9 (string 1 fret 6): its cells start ♭9 ♭13 ♯9 ♭7, a step below Sequence A's. Its last two cells are Sequence A's first two an octave lower, so it reaches string 6 and ends on the ♯9 at string 6 fret 8. It fits every hand position as it is.
 
 ## Shapes
 
@@ -24,11 +24,11 @@ Seven shapes, numbered up the neck from root position, each starting one scale n
 
 | # | Chip | Beats | Teaches |
 |---|---|---|---|
-| 1 | Lick | 5 | The whole line, then built up cell 1 to cell 4 (earlier cells half lit), each with its moves and its triad (own words for each sequence) |
+| 1 | Lick | 5 | The whole line, then built up cell 1 to cell 4 (earlier cells half lit), each with its moves (own words for each sequence) |
 | 2 | Shapes | 7 | Each shape: start, end, frets |
 | 3 | Explore | 1 | Shape tabs, Sequence A / B, arrows, and how to make your own |
 
 ## Tests
 
-- `tests/altered-sequence-2-theory.js`: cell 1 is notes 8 to 13 of the first lick, pitch for pitch and (in root position) fret for fret; every cell is the same moves in scale steps and starts a 4th below the last, on the note the last one leapt to; the triads; the rhythm (a cell every half bar, two bars); every shape (start note, frets, span, all six strings, one place per pitch, three notes a string) and Sequence B in each.
+- `tests/altered-sequence-2-theory.js`: cell 1 is notes 8 to 13 of the first lick, pitch for pitch and (in root position) fret for fret; the cells take turns, the 4th leap then the 3rd leap, each starting a 4th below the last, and cell 2 is ♭7 ♭5 ♭7 ♭13 3 ♯9; the triads of cells 1 and 3; the rhythm (a cell every half bar, two bars); every shape (start note, frets, span, strings 1 to 5 (Sequence B 1 to 6), one place per pitch, three notes a string) and Sequence B in each.
 - `tests/metadata.js`: the share card (`share.png`, made with `ONLY=altered-sequence-2` by `tests/make-share-cards.js`).
