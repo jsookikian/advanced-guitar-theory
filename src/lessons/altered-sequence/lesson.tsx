@@ -49,8 +49,8 @@ export default makeLickLesson({
     // The four tensions and the ♭7 are E♭ major pentatonic, the major pentatonic a tritone above the root.
     { focus: ["♭9", "♯9", "♭5", "♭13", "♭7"], frets: [5, 8], add: [[5, 4]], text: <>Add the {ip("♭7")} and those five notes are {np("E♭")} major pentatonic: {np("E♭")} {np("F")} {np("G")} {np("B♭")} {np("C")}. This shape is basically that pentatonic box, a tritone above the {ip("R")}.</>, sub: "E♭ major pentatonic" },
     { focus: "all", text: <>The line lives higher up: the same notes at frets 9 to 13, across all six strings. It runs down from string 2 to string 6.</>, sub: "frets 9 to 13, all six strings" },
-    // The ♯9 on string 2, then the 3, ♭5 and ♭13 on string 1: a 4th counted in notes of the scale.
-    { focus: [], at: [SOURCE[0], [1, 9], [1, 11], SOURCE[1]], text: <>Up a 4th means four notes of the scale, not five frets. From the {ip("♯9")}: {list(["♯9", "3", "♭5", "♭13"])}.</>, sub: "up a 4th, counted in the scale" },
+    // The ♯9 on string 2, then the 3, ♭5 and ♭13 on string 1: a diatonic 4th, counted in notes of the scale.
+    { focus: [], at: [SOURCE[0], [1, 9], [1, 11], SOURCE[1]], text: <>Up a 4th here is diatonic: four notes up the scale, whatever the interval. From the {ip("♯9")}: {list(["♯9", "3", "♭5", "♭13"])}. From the {ip("3")} the same count lands on the {ip("♭7")}, a tritone.</>, sub: "up a 4th, diatonically" },
     { focus: [], at: at(0, 1, 2, 3), text: <>The cell: up a 4th from the {ip("♯9")} to the {ip("♭13")}, then down a 3rd twice, to the {ip("3")} and {ip("♭9")}. Those three are a {triad("B♭", "min")} triad.</>, sub: "the cell" },
     { focus: [], at: at(0, 4, 8, 12, 16, 20, 24), text: <>Each cell starts a 3rd below the last: {list(["♯9", "R", "♭13", "3", "♭9", "♭7", "♭5"])}. Sequence B starts a step lower, on the {ip("♭9")}, and takes the starts in between.</>, sub: "Sequence A and Sequence B" },
   ],
