@@ -1,0 +1,29 @@
+{
+  "title": "Triad Pairs 5: Over Whole Tone Chords",
+  "summary": "Two augmented triads a whole step apart are the whole tone scale, all of it. One shape in every inversion, and one pair for every 7(♯5) chord in the scale.",
+  "series": {
+    "id": "triad-pairs",
+    "title": "Triad Pairs",
+    "part": 5,
+    "name": "Over Whole Tone Chords"
+  },
+  "level": "Advanced",
+  "order": 5,
+  "helpful": [
+    {
+      "topic": "Triad Pairs 1: The Basics",
+      "lesson": "triad-pairs",
+      "why": "Part 1 builds a pair, moves it up the neck and plays patterns with it; this part does the same with a new pair."
+    },
+    {
+      "topic": "the whole tone scale",
+      "why": "Whole steps only: six notes, the same on every one of its roots."
+    }
+  ],
+  "card": {
+    "title": "Triad Pairs",
+    "subtitle": "Part 5, whole tone: the whole scale as two triads",
+    "triadPairs": true,
+    "part": 5
+  }
+}

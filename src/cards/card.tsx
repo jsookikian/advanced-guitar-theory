@@ -12,12 +12,12 @@ import { OPEN_MIDI } from "../shared/drop/theory";
 import { shapesFor, ivOf, pc, windowFor as lickWindow } from "../shared/lick/theory";
 import type { Spot } from "../shared/lick/theory";
 import { LICK, SHAPES as LICK_SHAPES } from "../lessons/altered-lick/lick";
-import { pairOf, spots as pairSpots, scaleBox, ivLabel as pairIv, windowFor as pairWindow, triadName, HOME_PAIR, HOME_SET, BLUE, ORANGE } from "../lessons/triad-pairs/theory";
+import { pairUse, partOf, spots as pairSpots, scaleBox, ivOver, windowFor as pairWindow, triadName, HOME_SET, BLUE, ORANGE } from "../lessons/triad-pairs/theory";
 import type { BoxNote } from "../lessons/triad-pairs/theory";
 
 // The 1200x630 link-preview cards (Open Graph / Twitter). Drawn by the same Board and chord-name code as the lessons, and captured by
 // tests/make-share-cards.js; nothing here is a picture of its own.
-export interface CardSpec { kind: "catalog" | "lesson"; title: string; subtitle: string; chord: { drop?: "drop2" | "drop3"; set: number; inv: number; rootless?: boolean; sus?: boolean; quartal?: boolean; lick?: boolean; triadPairs?: boolean } }
+export interface CardSpec { kind: "catalog" | "lesson"; title: string; subtitle: string; chord: { drop?: "drop2" | "drop3"; set: number; inv: number; rootless?: boolean; sus?: boolean; quartal?: boolean; lick?: boolean; triadPairs?: boolean; part?: number } }
 
 // The 7sus4 card: D7sus4 over its 4th (G) on the highest four strings, in the key of A, the first chord of the lesson's pair.
 function buildSus() {
@@ -54,19 +54,20 @@ function buildLick() {
   return { name: LICK.chords[0].name, voices, wl: lickWindow(sh.lo, sh.hi), root: "A" };
 }
 
-// The triad pairs card: the lesson's "six notes, one scale" position in A, C and D on the top strings with every note of A Dorian but its 2
-// around them, each dot in its triad's colour and named from A; the name is the pair, each triad in its colour.
-function buildTriadPairs(): { name: string; nameNode: ReactNode; voices: Voice[]; wl: number; root: string } {
+// A triad pairs card: the part's pair in A, in its first position on the top strings, the six notes around it on every string,
+// each dot in its triad's colour and named from A the way the part names them; the name is the pair, each triad in its colour.
+function buildTriadPairs(n?: number): { name: string; nameNode: ReactNode; voices: Voice[]; wl: number; root: string } {
   const A = KEYS.find((x) => x.id === "A") ?? KEYS[0];
-  const p = pairOf(A, HOME_PAIR);
+  const part = partOf(n);
+  const p = pairUse(A, part.use);
   const box = scaleBox(p, pairSpots(p, HOME_SET)[0]);
-  const voices: Voice[] = box.map((b: BoxNote): Voice => ({ s: b.s, f: b.f, fill: b.which ? ORANGE : BLUE, label: pairIv(A, b.pitch), op: 1, halo: false }));
+  const voices: Voice[] = box.map((b: BoxNote): Voice => ({ s: b.s, f: b.f, fill: b.which ? ORANGE : BLUE, label: ivOver(part.labels, A.pc, b.pitch), op: 1, halo: false }));
   const nameNode = <><span style={{ color: BLUE }}>{titleNodes(triadName(p, 0), 1)}</span><span style={{ fontFamily: SANS, fontSize: 48, color: INK2, margin: "0 0.2em" }}>+</span><span style={{ color: ORANGE }}>{titleNodes(triadName(p, 1), 1)}</span></>;
   return { name: `${triadName(p, 0)} + ${triadName(p, 1)}`, nameNode, voices, wl: pairWindow(box.map((b: BoxNote) => b.f)), root: "A" };
 }
 
 function build(spec: CardSpec): { name: string; nameNode?: ReactNode; voices: Voice[]; wl: number; root: string } {
-  if (spec.chord.triadPairs) return buildTriadPairs();
+  if (spec.chord.triadPairs) return buildTriadPairs(spec.chord.part);
   if (spec.chord.lick) return buildLick();
   if (spec.chord.quartal) return buildQuartal();
   if (spec.chord.sus) return buildSus();

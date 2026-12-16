@@ -116,7 +116,7 @@ export type TriadAt = [number, number, TQ];
 /** A chord over a bass note: where the bass sits above the key's root (semitones, letters), the chord, how to read the six notes over it, and the
  * scale over the bass that holds all six (`scale` as semitones above the bass). */
 export interface Over { semis: number; ls: number; kind: ChordKind; ext: string; labels: string; scale: number[]; scaleName: string }
-export interface PairUse { id: string; a: TriadAt; b: TriadAt; over: Over[] }
+export interface PairUse { id: string; a: TriadAt; b: TriadAt; over: Over[]; say: string } // say: what kind of pair it is, for Explore
 const DORIAN = [0, 2, 3, 5, 7, 9, 10];
 const IONIAN = [0, 2, 4, 5, 7, 9, 11];
 const LYDIAN = [0, 2, 4, 6, 7, 9, 11];
@@ -142,7 +142,7 @@ const o = (semis: number, ls: number, kind: ChordKind, ext: string, labels: stri
  * - A+ + B+, two augmented triads: the 7(♯5) on all six notes of the whole tone scale.
  */
 export const PAIR_USES: PairUse[] = [
-  { id: "maj", a: [3, 2, "maj"], b: [5, 3, "maj"], over: [
+  { id: "maj", say: "two major triads a whole step apart", a: [3, 2, "maj"], b: [5, 3, "maj"], over: [
     o(0, 0, "m7", "", "minorT", DORIAN, "Dorian"),
     o(3, 2, "maj7", "(♯11)", "dom", LYDIAN, "Lydian"),
     o(3, 2, "dom7", "(♯11)", "dom", LYD_DOM, "Lydian dominant"),
@@ -151,27 +151,27 @@ export const PAIR_USES: PairUse[] = [
     o(9, 5, "hdim", "", "minorT", LOCRIAN, "Locrian"),
     o(9, 5, "dom7", "(alt)", "alt", ALTERED, "altered"),
   ] },
-  { id: "min", a: [7, 4, "min"], b: [9, 5, "min"], over: [
+  { id: "min", say: "two minor triads a whole step apart", a: [7, 4, "min"], b: [9, 5, "min"], over: [
     o(0, 0, "dom7", "(13)", "dom", MIXO, "Mixolydian"),
     o(7, 4, "m6", "", "minorT", DORIAN, "Dorian"),
     o(10, 6, "maj7", "(♯11)", "dom", LYDIAN, "Lydian"),
     o(4, 2, "hdim", "", "minorT", LOCRIAN, "Locrian"),
   ] },
-  { id: "majmin", a: [7, 4, "maj"], b: [9, 5, "min"], over: [
+  { id: "majmin", say: "major and minor a whole step apart", a: [7, 4, "maj"], b: [9, 5, "min"], over: [
     o(0, 0, "maj7", "", "dom", IONIAN, "Ionian"),
     o(2, 1, "dom7sus4", "", "dom", MIXO, "Mixolydian"),
     o(5, 3, "maj7", "(♯11)", "dom", LYDIAN, "Lydian"),
     o(9, 5, "m7", "", "minorT", AEOLIAN, "Aeolian"),
   ] },
-  { id: "mel", a: [3, 2, "aug"], b: [5, 3, "maj"], over: [
+  { id: "mel", say: "augmented and major, from melodic minor", a: [3, 2, "aug"], b: [5, 3, "maj"], over: [
     o(0, 0, "min", "(\uE18A7)", "minorT", MEL_MINOR, "melodic minor"),
     o(3, 2, "maj7", "(♯5)", "aug", LYD_AUG, "Lydian augmented"),
     o(5, 3, "dom7", "(♯11)", "dom", LYD_DOM, "Lydian dominant"),
     o(9, 5, "hdim", "", "minorT", LOC_NAT2, "Locrian ♮2"),
     o(11, 6, "dom7", "(alt)", "alt", ALTERED, "altered"),
   ] },
-  { id: "tri", a: [0, 0, "maj"], b: [6, 4, "maj"], over: [[0, 0], [3, 2], [6, 4], [9, 5]].map(([sm, ls]: number[]) => o(sm, ls, "dom7", "(♭9)", "dom", HALF_WHOLE, "half-whole diminished")) },
-  { id: "aug", a: [0, 0, "aug"], b: [2, 1, "aug"], over: [[0, 0], [2, 1], [4, 2], [6, 4], [8, 5], [10, 6]].map(([sm, ls]: number[]) => o(sm, ls, "dom7", "(♯5)", "aug", WHOLE_TONE, "whole tone")) },
+  { id: "tri", say: "two major triads a tritone apart", a: [0, 0, "maj"], b: [6, 4, "maj"], over: [[0, 0], [3, 2], [6, 4], [9, 5]].map(([sm, ls]: number[]) => o(sm, ls, "dom7", "(♭9)", "dom", HALF_WHOLE, "half-whole diminished")) },
+  { id: "aug", say: "two augmented triads a whole step apart", a: [0, 0, "aug"], b: [2, 1, "aug"], over: [[0, 0], [2, 1], [4, 2], [6, 4], [8, 5], [10, 6]].map(([sm, ls]: number[]) => o(sm, ls, "dom7", "(♯5)", "aug", WHOLE_TONE, "whole tone")) },
 ];
 const triadAt = (k: RootDef, t: TriadAt): Triad => triad({ pc: (k.pc + t[0]) % 12, letter: (k.letter + t[1]) % 7 }, t[2]);
 /** A pair of Explore in a key. */
@@ -192,6 +192,54 @@ export function overChord(k: RootDef, o: Over, p: Pair): { pc: number; name: str
 // Part 1's chords: the pair over the chords of its own key where it needs no ♯11 or altered note (A-7, D7, E-7(♭13), F♯ø7 in A). The
 // ♯11 and altered chords in PAIR_USES[0] are later parts' material.
 export const OVER: Over[] = [0, 3, 4, 5].map((i: number) => PAIR_USES[0].over[i]);
+
+// ---- The parts of the series ---------------------------------------------------------------------------------------------------------
+// Every part has the same six steps; what changes is the pair, the scale it comes from and the chords it is played over. All of it is placed
+// against the key's root (the chord's root from part 2 on: A∆7(♯11), A7(alt), A7(♭9), A7(♯5) in the key of A).
+export interface PartDef {
+  id: string;
+  /** The part's pair; its first chord (`use.over[0]`) is the sound of Why, Build, Shapes and Patterns. */
+  use: PairUse;
+  /** How the notes are named over the key's root in those steps (a LABELS table). */
+  labels: string;
+  /** The scale Why runs first, how many notes it has, and the notes of it the pair leaves out ([semitones, letters] above the root). */
+  parent: string;
+  count: string;
+  gaps: [number, number][];
+  /** The Chords step: a pair over a chord, one beat each. */
+  chords: [PairUse, Over][];
+  /** Explore's pairs, each with the chords it is shown over. */
+  explore: PairUse[];
+}
+const P1: PairUse = { ...PAIR_USES[0], over: OVER };
+const LYD_MAJ = o(0, 0, "maj7", "(♯11)", "dom", LYDIAN, "Lydian");
+const LYD_7 = o(0, 0, "dom7", "(♯11)", "dom", LYD_DOM, "Lydian dominant");
+const P2: PairUse = { id: "lyd", say: "major triads on the root and the 9", a: [0, 0, "maj"], b: [2, 1, "maj"], over: [LYD_MAJ, LYD_7] };
+const P2MIN: PairUse = { id: "lydmin", say: "minor triads on the 13 and the 7", a: [9, 5, "min"], b: [11, 6, "min"], over: [LYD_MAJ] };
+const P2AUG: PairUse = { id: "lydaug", say: "major on the root, augmented on the ♭7", a: [0, 0, "maj"], b: [10, 6, "aug"], over: [LYD_7] };
+const ALT = o(0, 0, "dom7", "(alt)", "alt", ALTERED, "altered");
+const SUB = o(6, 4, "dom7", "(♯11)", "dom", LYD_DOM, "Lydian dominant"); // the tritone substitute: E♭7(♯11) for A7(alt)
+const P3: PairUse = { id: "alt", say: "major triads on the ♭5 and the ♭13", a: [6, 4, "maj"], b: [8, 5, "maj"], over: [ALT, SUB] };
+const P3AUG: PairUse = { id: "altaug", say: "augmented on the 3, major on the ♭5", a: [4, 3, "aug"], b: [6, 4, "maj"], over: [ALT, SUB, o(1, 1, "min", "(\uE18A7)", "minorT", MEL_MINOR, "melodic minor")] };
+const P3MIN: PairUse = { id: "altmin", say: "minor triads on the ♭9 and the ♯9", a: [1, 1, "min"], b: [3, 2, "min"], over: [ALT, o(10, 6, "hdim", "", "minorT", LOC_NAT2, "Locrian ♮2")] };
+const DIM7 = [[0, 0], [3, 2], [6, 4], [9, 5]].map(([sm, ls]: number[]) => o(sm, ls, "dom7", "(♭9)", "dom", HALF_WHOLE, "half-whole diminished"));
+const P4: PairUse = { id: "dim", say: "major triads a tritone apart", a: [0, 0, "maj"], b: [6, 4, "maj"], over: DIM7 };
+const P4B: PairUse = { id: "dim2", say: "major triads a tritone apart, a minor 3rd higher", a: [3, 2, "maj"], b: [9, 5, "maj"], over: DIM7 };
+const WT7 = [[0, 0], [2, 1], [4, 2], [6, 4], [8, 5], [10, 6]].map(([sm, ls]: number[]) => o(sm, ls, "dom7", "(♯5)", "aug", WHOLE_TONE, "whole tone"));
+const P5: PairUse = { id: "wt", say: "augmented triads a whole step apart", a: [0, 0, "aug"], b: [10, 6, "aug"], over: WT7 };
+export const PARTS: PartDef[] = [
+  { id: "basics", use: P1, labels: "minor", parent: "Dorian", count: "seven", gaps: [[2, 1]], chords: OVER.map((x: Over): [PairUse, Over] => [P1, x]), explore: [P1] },
+  { id: "sharp11", use: P2, labels: "dom", parent: "Lydian", count: "seven", gaps: [[11, 6]],
+    chords: [[P2, LYD_MAJ], [P2MIN, LYD_MAJ], [P2, LYD_7], [P2AUG, LYD_7]], explore: [P2, P2MIN, P2AUG] },
+  { id: "altered", use: P3, labels: "alt", parent: "Altered", count: "seven", gaps: [[4, 2]],
+    chords: [[P3, ALT], [P3, SUB], [P3AUG, ALT], [P3MIN, ALT]], explore: [P3, P3AUG, P3MIN] },
+  { id: "diminished", use: P4, labels: "dom", parent: "Diminished", count: "eight", gaps: [[3, 2], [9, 5]],
+    chords: [...DIM7.map((x: Over): [PairUse, Over] => [P4, x]), [P4B, DIM7[0]]], explore: [P4, P4B] },
+  { id: "whole-tone", use: P5, labels: "aug", parent: "Whole Tone", count: "six", gaps: [],
+    chords: WT7.map((x: Over): [PairUse, Over] => [P5, x]), explore: [P5] },
+];
+/** A part by its number in the series (1 to 5); part 1 when there is none. */
+export const partOf = (n: number | undefined): PartDef => PARTS[Math.max(0, Math.min(PARTS.length - 1, (n ?? 1) - 1))];
 
 // ---- Grips: one triad on three neighbouring strings ----------------------------------------------------------------------------------
 export const SET_COUNT = 4; // string sets: bass on string 6, 5, 4 or 3 (sets 0 to 3); a triad uses the bass string and the two above it
@@ -233,8 +281,9 @@ const mean = (fr: number[]): number => fr.reduce((s: number, f: number) => s + f
 export interface Spot { a: TGrip; b: TGrip }
 /**
  * The pair on a string set, one spot per voicing of the first triad, from the nut up. Each first-triad voicing is paired with the second triad's
- * voicing nearest to it on the neck (the closest average fret); on a tie, the same inversion, then the higher one. Two major triads a whole step
- * apart are then always the same shape two frets apart.
+ * voicing nearest to it on the neck (the closest average fret); on a tie, the higher one, then the same inversion. Two major triads a whole step
+ * apart are then always the same shape two frets apart, and two augmented triads (one shape every four frets, so as near below as above) keep
+ * the second triad on the same side all the way up the neck.
  */
 export function spots(p: Pair, set: number): Spot[] {
   const A = triadGrips(p.a, 0, set);
@@ -244,7 +293,7 @@ export function spots(p: Pair, set: number): Spot[] {
     let best: TGrip | null = null;
     let bd = Infinity;
     for (const b of B) {
-      const d = Math.abs(mean(b.frets) - mean(a.frets)) + (b.inv === a.inv ? 0 : 1e-3) + (mean(b.frets) >= mean(a.frets) ? 0 : 1e-6);
+      const d = Math.abs(mean(b.frets) - mean(a.frets)) + (mean(b.frets) >= mean(a.frets) ? 0 : 1e-3) + (b.inv === a.inv ? 0 : 1e-6);
       if (d < bd - 1e-9) { bd = d; best = b; }
     }
     if (best) out.push({ a, b: best });
@@ -318,12 +367,12 @@ export function nameIn(p: Pair, pitch: number): string {
   return ib >= 0 ? p.b.notes[ib] : FLAT_NAMES[pc];
 }
 
-export interface BoxNote { s: number; f: number; pitch: number; name: string; which: number } // which: 0 or 1 for the triads, -1 for a note outside the pair (`extra`)
+export interface BoxNote { s: number; f: number; pitch: number; name: string; which: number } // which: 0 or 1 for the triads, -1 for a note outside the pair (`extras`)
 /**
  * All six notes in one position: every place on all six strings, from the lowest fret of a spot to four frets above it (five frets), one dot per
  * pitch (the same pitch on two strings is shown once, on the lower string, unless one of them is a note of the spot).
  */
-export function scaleBox(p: Pair, sp: Spot, extra?: { pc: number; name: string }): BoxNote[] {
+export function scaleBox(p: Pair, sp: Spot, extras: { pc: number; name: string }[] = []): BoxNote[] {
   const fr = [...sp.a.frets, ...sp.b.frets];
   const lo = Math.min(...fr);
   const hi = Math.max(lo + 4, Math.max(...fr));
@@ -331,9 +380,10 @@ export function scaleBox(p: Pair, sp: Spot, extra?: { pc: number; name: string }
   const keep = new Map<number, BoxNote>();
   for (let s = 0; s < 6; s++) for (let f = lo; f <= hi; f++) {
     const pitch = OPEN_MIDI[s] + f;
-    const which = extra && pitch % 12 === extra.pc ? -1 : whichTriad(p, pitch);
-    if (which < 0 && !(extra && pitch % 12 === extra.pc)) continue;
-    const b: BoxNote = { s, f, pitch, name: which < 0 && extra ? extra.name : nameIn(p, pitch), which };
+    const extra = extras.find((x: { pc: number; name: string }) => x.pc === pitch % 12);
+    const which = extra ? -1 : whichTriad(p, pitch);
+    if (which < 0 && !extra) continue;
+    const b: BoxNote = { s, f, pitch, name: extra ? extra.name : nameIn(p, pitch), which };
     const cur = keep.get(pitch);
     if (!cur || (inSpot(s, f) && !inSpot(cur.s, cur.f))) keep.set(pitch, b);
   }

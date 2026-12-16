@@ -155,6 +155,32 @@ for (const k of KEYS) {
     if (T.windowFor(fr) > Math.min(...fr) || T.windowFor(fr) + 6 < Math.max(...fr)) F(`${k.id}: the climb is off the board`);
     for (let s = 0; s < T.HOME_SET; s++) if (!T.spots(p, s).length) F(`${k.id}: no shapes on set ${s}`);
   }
+  // Every part of the series: its pair, the scale it comes from and every chord it is played over, in every key.
+  for (const k of KEYS) T.PARTS.forEach((part, pi) => {
+    const t = `${k.id} part ${pi + 1}`;
+    const p = T.pairUse(k, part.use);
+    const six = [...p.a.pcs, ...p.b.pcs];
+    const parent = new Set(part.use.over[0].scale.map(x => (k.pc + x) % 12));
+    const gaps = part.gaps.map(([sm]) => (k.pc + sm) % 12);
+    if (gaps.some(g => six.includes(g))) F(`${t}: a left-out note is in the pair`);
+    if (new Set([...six, ...gaps]).size !== parent.size || ![...six, ...gaps].every(x => parent.has(x))) F(`${t}: the pair and the left-out notes are not the ${part.parent} scale`);
+    if (new Set(six.map(x => T.ivOver(part.labels, k.pc, x))).size !== 6) F(`${t}: two notes share a label`);
+    const [at, mixed] = T.mixedSpot(p);
+    if (mixed.b.frets.join() === at.b.frets.join()) F(`${t}: no mixed position`);
+    for (let s = 0; s < T.SET_COUNT; s++) if (T.spots(p, s).length < 5) F(`${t}: few shapes on set ${s}`);
+    const uses = [...part.chords, ...part.explore.flatMap(u => u.over.map(o => [u, o]))];
+    for (const [u, o] of uses) {
+      const q = T.pairUse(k, u), c = T.overChord(k, o, q), qs = [...q.a.pcs, ...q.b.pcs];
+      const tt = `${t} ${u.id} over ${c.chord}`;
+      if (q.a.pcs.some(x => q.b.pcs.includes(x))) F(`${tt}: the triads share a note`);
+      [q.a, q.b].forEach(tr => tr.notes.forEach((n, j) => { if (T.pcOfName(n) !== tr.pcs[j]) F(`${tt}: ${n} misspelled`); }));
+      if (T.pcOfName(c.name) !== c.pc) F(`${tt}: bass ${c.name}`);
+      if (!qs.every(x => o.scale.includes((x - c.pc + 12) % 12))) F(`${tt}: a note outside ${o.scaleName}`);
+      if (new Set(qs.map(x => T.ivOver(o.labels, c.pc, x))).size !== 6) F(`${tt}: labels repeat`);
+      if (c.missing.length !== o.scale.length - 6) F(`${tt}: missing ${c.missing}`);
+      for (let s = 0; s < T.SET_COUNT; s++) if (T.allSpots(q, s).length < 5) F(`${tt}: few spots on set ${s}`);
+    }
+  });
   // Explore's walk for C + D on the top strings: one triad changes shape at a time, starting with C xxx553 over D xxx232.
   const walk = T.allSpots(T.pairUse(A, T.PAIR_USES[0]), T.HOME_SET).map(x => `${x.a.frets.join('')}+${x.b.frets.join('')}`);
   eq(walk.slice(0, 4), ['553+232', '553+775', '988+775', '988+111010'], 'C + D: the walk up the top strings');
