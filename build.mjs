@@ -36,6 +36,14 @@ const metas = Object.fromEntries(ids.map((id) => [id, JSON.parse(readFileSync(`l
 // "Helps to know": lesson.json lists helpful (not required) background as { topic, why, lesson? }. A topic links to its lesson once
 // that lesson exists; until then it reads "coming soon".
 const helpful = (meta) => (meta.helpful ?? []).map((h) => ({ topic: h.topic, why: h.why, href: h.lesson && metas[h.lesson] ? `lessons/${h.lesson}/index.html` : null }));
+// A series: lessons that share lesson.json `series: { id, title, part, name, summary? }` are parts of one larger lesson. Each part is its
+// own page; its last step links to the next part (`__NEXT__`), and the catalog lists the parts together under the series title.
+const nextPart = (id) => {
+  const s = metas[id].series;
+  if (!s) return null;
+  const n = Object.entries(metas).find(([, m]) => m.series?.id === s.id && m.series.part === s.part + 1);
+  return n ? { href: `lessons/${n[0]}/index.html`, title: n[1].series.name, part: n[1].series.part } : null;
+};
 const lessons = [];
 for (const id of ids) {
   const meta = metas[id];
@@ -46,7 +54,7 @@ for (const id of ids) {
     outfile: `lessons/${id}/app.js`,
     jsx: "automatic",
     alias: { "grok/canvas": "./src/shared/grok-canvas-shim.ts" },
-    define: { "process.env.NODE_ENV": dev ? '"development"' : '"production"', __HELPFUL__: JSON.stringify(helpful(meta)) },
+    define: { "process.env.NODE_ENV": dev ? '"development"' : '"production"', __HELPFUL__: JSON.stringify(helpful(meta)), __SERIES__: JSON.stringify(meta.series ?? null), __NEXT__: JSON.stringify(nextPart(id)) },
     logLevel: "warning",
   });
   writeFileSync(`lessons/${id}/index.html`, `<!doctype html>
@@ -68,7 +76,24 @@ ${ogMeta({ title: meta.title, desc: meta.summary, path: `lessons/${id}/index.htm
 }
 lessons.sort((a, b) => a.order - b.order);
 
-const items = lessons.map((l) => `    <li><a href="lessons/${l.id}/index.html"><span class="lvl">${esc(l.level)}</span><span class="ttl">${esc(l.title)}</span><span class="sum">${esc(l.summary)}</span></a></li>`).join("\n");
+// One entry per lesson, except a series: one entry at its first part's place, its parts listed in order inside it.
+const entry = (l) => `    <li><a href="lessons/${l.id}/index.html"><span class="lvl">${esc(l.level)}</span><span class="ttl">${esc(l.title)}</span><span class="sum">${esc(l.summary)}</span></a></li>`;
+const seriesEntry = (parts) => {
+  const s = parts[0].series;
+  const rows = parts.map((l) => `        <li><a href="lessons/${l.id}/index.html"><span class="pt">${l.series.part}</span><span class="pbody"><span class="pttl">${esc(l.series.name)}</span><span class="sum">${esc(l.summary)}</span></span></a></li>`).join("\n");
+  return `    <li class="series"><span class="lvl">${esc(parts[0].level)} \u00b7 ${parts.length} ${parts.length === 1 ? "part" : "parts"}</span><span class="ttl">${esc(s.title)}</span>${s.summary ? `<span class="sum">${esc(s.summary)}</span>` : ""}
+      <ol>
+${rows}
+      </ol>
+    </li>`;
+};
+const seen = new Set();
+const items = lessons.flatMap((l) => {
+  if (!l.series) return [entry(l)];
+  if (seen.has(l.series.id)) return [];
+  seen.add(l.series.id);
+  return [seriesEntry(lessons.filter((x) => x.series?.id === l.series.id).sort((a, b) => a.series.part - b.series.part))];
+}).join("\n");
 writeFileSync("index.html", `<!doctype html>
 <html lang="en">
 <head>
@@ -90,6 +115,12 @@ a:focus-visible{outline:2px solid #0f766e;outline-offset:2px}
 .lvl{font-size:11.5px;font-weight:600;letter-spacing:.02em;color:#0f766e}
 .ttl{font-family:Aime,Georgia,serif;font-size:21px;line-height:26px;letter-spacing:-.4px}
 .sum{font-size:14px;line-height:20px;font-weight:350;color:#806a68}
+.series{display:flex;flex-direction:column;gap:4px;padding:14px 16px 10px;border:1px solid #dcd5d4;border-radius:12px}
+.series ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.series ol a{flex-direction:row;align-items:flex-start;gap:12px;padding:10px 12px}
+.pt{flex:0 0 auto;width:24px;height:24px;border-radius:12px;background:#4d3533;color:#fdfcfb;font-size:12.5px;font-weight:600;line-height:24px;text-align:center}
+.pbody{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pttl{font-family:Aime,Georgia,serif;font-size:18px;line-height:24px;letter-spacing:-.3px}
 .credit{font-size:11.5px;line-height:16px;color:#806a68;margin:24px 0 0}
 </style>
 </head>

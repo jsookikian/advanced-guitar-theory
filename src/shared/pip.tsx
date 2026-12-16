@@ -11,9 +11,10 @@ const INK = "#4d3533";
 function spaced(label: string): ReactNode {
   return label.split(/([\u266d\u266f]{2})/).map((part: string, i: number) => (i % 2 === 1 ? <span key={i} data-dbl="1" style={{ letterSpacing: "0.14em", marginRight: "0.08em" }}>{part}</span> : part));
 }
-export function Pip(props: { label: string; root?: string; ninth?: string }) {
-  const { label, root, ninth } = props;
-  const bg = label === "R" || label === root ? RED : label === "9" || label === ninth ? TEAL : INK;
+// `fill` paints the circle in a colour of its own (the triad pairs lesson colours each note by its triad).
+export function Pip(props: { label: string; root?: string; ninth?: string; fill?: string }) {
+  const { label, root, ninth, fill } = props;
+  const bg = fill ? fill : label === "R" || label === root ? RED : label === "9" || label === ninth ? TEAL : INK;
   return (
     <span data-pip="1" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minWidth: 18, height: 18, padding: "0 5px", margin: "0 1px", boxSizing: "border-box", verticalAlign: "baseline", borderRadius: 9, fontFamily: "'KMR Melange Grotesk', -apple-system, 'Helvetica Neue', Arial, sans-serif", fontSize: 11, fontWeight: 700, lineHeight: "18px", letterSpacing: 0, color: "#ffffff", backgroundColor: bg }}>{spaced(label)}</span>
   );

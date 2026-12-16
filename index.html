@@ -34,6 +34,12 @@ a:focus-visible{outline:2px solid #0f766e;outline-offset:2px}
 .lvl{font-size:11.5px;font-weight:600;letter-spacing:.02em;color:#0f766e}
 .ttl{font-family:Aime,Georgia,serif;font-size:21px;line-height:26px;letter-spacing:-.4px}
 .sum{font-size:14px;line-height:20px;font-weight:350;color:#806a68}
+.series{display:flex;flex-direction:column;gap:4px;padding:14px 16px 10px;border:1px solid #dcd5d4;border-radius:12px}
+.series ol{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.series ol a{flex-direction:row;align-items:flex-start;gap:12px;padding:10px 12px}
+.pt{flex:0 0 auto;width:24px;height:24px;border-radius:12px;background:#4d3533;color:#fdfcfb;font-size:12.5px;font-weight:600;line-height:24px;text-align:center}
+.pbody{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pttl{font-family:Aime,Georgia,serif;font-size:18px;line-height:24px;letter-spacing:-.3px}
 .credit{font-size:11.5px;line-height:16px;color:#806a68;margin:24px 0 0}
 </style>
 </head>
@@ -47,6 +53,11 @@ a:focus-visible{outline:2px solid #0f766e;outline-offset:2px}
     <li><a href="lessons/drop-3-chords/index.html"><span class="lvl">Advanced</span><span class="ttl">Drop 3 Chords</span><span class="sum">A deeper cousin of Drop 2: four-note chords with a silent string, how they compare, and how one note turns one chord into the next.</span></a></li>
     <li><a href="lessons/sus-chords/index.html"><span class="lvl">Advanced</span><span class="ttl">Chord Study: Sus Voicings</span><span class="sum">Turn dominant and minor 7 chords into 7sus4 chords, and use them together over a minor vamp.</span></a></li>
     <li><a href="lessons/quartal-chords/index.html"><span class="lvl">Advanced</span><span class="ttl">Chord Study: Quartal Voicings</span><span class="sum">Stack 4ths on the notes of the mode, walk the shapes up the neck with a chromatic step between, and play them over an A pedal.</span></a></li>
+    <li class="series"><span class="lvl">Advanced · 1 part</span><span class="ttl">Triad Pairs</span><span class="sum">Two triads with no note in common make a six-note scale you build yourself. Each part puts pairs over a new kind of chord.</span>
+      <ol>
+        <li><a href="lessons/triad-pairs/index.html"><span class="pt">1</span><span class="pbody"><span class="pttl">The Basics</span><span class="sum">Leave one note out of A Dorian and the six that are left split into two triads, C and D. Hear why that sounds like a melody, play the pair up the neck and in patterns, then over the chords of its key.</span></span></a></li>
+      </ol>
+    </li>
     <li><a href="lessons/altered-lick/index.html"><span class="lvl">Advanced</span><span class="ttl">Lick Study: Altered Dominant</span><span class="sum">An altered line from the middle of Robben Ford's solo on “Help the Poor”, over A7(alt) resolving to D-7: the scale it comes from, the lick a beat at a time, and seven places on the neck to play it.</span></a></li>
   </ul>
   <p class="credit">Guitar sounds: FluidR3 GM soundfont by Frank Wen (CC BY 3.0), as packaged by gleitz/midi-js-soundfonts.</p>

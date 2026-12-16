@@ -24,7 +24,7 @@ export const flat = (id: string): string => id.replace(/(?<=[A-G])b/g, "♭").re
 // NOTATION is the single value the rest of the code reads; a future setting only has to change it (and persist it).
 export type NotationStyle = "symbols" | "letters";
 export const NOTATION: { style: NotationStyle } = { style: "symbols" };
-export type ChordKind = "maj7" | "dom7" | "m7" | "hdim" | "dim7" | "m6" | "six" | "dom9" | "min" | "dom7sus4";
+export type ChordKind = "maj7" | "dom7" | "m7" | "hdim" | "dim7" | "m6" | "six" | "dom9" | "min" | "dom7sus4" | "maj" | "dim" | "aug";
 const KIND: Record<ChordKind, { symbols: string; letters: string }> = {
   maj7: { symbols: "\uE18A7", letters: "maj7" },
   dom7: { symbols: "7", letters: "7" },
@@ -36,6 +36,10 @@ const KIND: Record<ChordKind, { symbols: string; letters: string }> = {
   dom9: { symbols: "9", letters: "9" },
   min: { symbols: "-", letters: "m" },
   dom7sus4: { symbols: "7sus4", letters: "7sus4" },
+  // Triads: major is the bare letter, diminished the small circle alone, augmented a plus.
+  maj: { symbols: "", letters: "" },
+  dim: { symbols: "\uE187", letters: "dim" },
+  aug: { symbols: "+", letters: "aug" },
 };
 // "C\uE18A7", "G-6/E": the root (already spelled with \u266d \u266f), the kind's suffix, and "/bass" when there is a bass note other than the root.
 export function chordSymbol(root: string, kind: ChordKind, bass?: string, style: NotationStyle = NOTATION.style): string {
@@ -47,7 +51,7 @@ export function asciiName(name: string): string {
 }
 // The same name in plain letters, for aria-labels (screen readers cannot read the font's private glyphs): "C\uE18A7" is "Cmaj7".
 export function spokenName(name: string): string {
-  return name.replace(/\uE18A/g, "maj").replace(/\uE187/g, "dim").replace(/\uE18F7?/g, "m7\u266d5").replace(/(?<=[A-G\u266d\u266f])-(?=\d)/g, "m").replace(/\//g, " over ");
+  return name.replace(/\uE18A/g, "maj").replace(/\uE187/g, "dim").replace(/\uE18F7?/g, "m7\u266d5").replace(/(?<=[A-G\u266d\u266f])-(?=\d)/g, "m").replace(/(?<=[A-G\u266d\u266f])\+/g, " augmented").replace(/\//g, " over ");
 }
 // A bass note with a double accidental (B\u266d\u266d) is written as its simple enharmonic (A) when it is the bass of a slash chord.
 export function simpleBass(note: string): string {
@@ -60,7 +64,7 @@ export function simpleBass(note: string): string {
 // \u25b37, \u00b07, \u00f8, 9, 7, maj7, dim7, m6) is raised and smaller, as are flats and sharps. `titlePieces` cuts a name into those parts; the screen
 // and the share image both draw from it. Words after the chord ("Rootless", "Dominant Pentatonic") and a slash bass note stay on the line.
 export interface TitlePiece { t: string; scale: number; rise: number; after?: number }
-const QUALITY = "\\d+sus\\d*|sus\\d*|maj\\d*|dim\\d*|m\\d*|\u00f8\\d*|\uE18F\\d*|[\uE18A\uE187]\\d+|-\\d*|\\d+";
+const QUALITY = "\\d+sus\\d*|sus\\d*|maj\\d*|dim\\d*|aug|m\\d*|\u00f8\\d*|\uE18F\\d*|\uE18A\\d+|\uE187\\d*|\\+|-\\d*|\\d+";
 const PAIR = /( = | \u2194 )/;
 export function titlePieces(text: string): TitlePiece[] {
   // Two readings of the same notes, "C-6 = A\u00f87": each side is set as its own chord name.
@@ -78,7 +82,7 @@ export function titlePieces(text: string): TitlePiece[] {
   return [...out, ...tail];
 }
 // Chord names inside running text (E-7, C9, G\u00f8) get the same lead-sheet treatment; `chordify` finds them in a string.
-const CHORD_IN_TEXT = new RegExp(`([A-G][\u266d\u266f]{0,2}(?:(?:\\d+sus\\d*|sus\\d*|maj\\d*|dim\\d*|m\\d*|\u00f8\\d*|\uE18F\\d*|[\uE18A\uE187-]\\d+|\\d+)(?:\\([^)]*\\))*|(?:\\([^)]*\\))+)(?:/[A-G][\u266d\u266f]{0,2})?(?![\\w\u266d\u266f]))`);
+const CHORD_IN_TEXT = new RegExp(`([A-G][\u266d\u266f]{0,2}(?:(?:\\d+sus\\d*|sus\\d*|maj\\d*|dim\\d*|m\\d*|\u00f8\\d*|\uE18F\\d*|[\uE18A\uE187-]\\d+|\uE187|\\+|-(?=\\()|\\d+)(?:\\([^)]*\\))*|(?:\\([^)]*\\))+)(?:/[A-G][\u266d\u266f]{0,2})?(?![\\w\u266d\u266f]))`);
 export function chordify(text: string): ReactNode {
   return text.split(CHORD_IN_TEXT).map((part: string, i: number) => (i % 2 === 1 ? <span key={i} style={{ whiteSpace: "nowrap" }}>{titleNodes(part)}</span> : part));
 }

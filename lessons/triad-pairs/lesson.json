@@ -1,0 +1,32 @@
+{
+  "title": "Triad Pairs 1: The Basics",
+  "summary": "Leave one note out of A Dorian and the six that are left split into two triads, C and D. Hear why that sounds like a melody, play the pair up the neck and in patterns, then over the chords of its key.",
+  "series": {
+    "id": "triad-pairs",
+    "title": "Triad Pairs",
+    "part": 1,
+    "name": "The Basics",
+    "summary": "Two triads with no note in common make a six-note scale you build yourself. Each part puts pairs over a new kind of chord."
+  },
+  "level": "Advanced",
+  "order": 5,
+  "helpful": [
+    {
+      "topic": "triads and their inversions",
+      "why": "Every shape in the lesson is a major, minor or augmented triad on three neighbouring strings, in one of its three inversions."
+    },
+    {
+      "topic": "the Dorian mode",
+      "why": "The lesson starts from a Dorian scale and leaves one note out."
+    },
+    {
+      "topic": "chord tensions",
+      "why": "Over each chord the six notes are named as its tensions: 9, ♯11, ♭13 and the rest."
+    }
+  ],
+  "card": {
+    "title": "Triad Pairs",
+    "subtitle": "Part 1, the basics: two triads, one six\u2011note scale",
+    "triadPairs": true
+  }
+}
