@@ -1,0 +1,29 @@
+{
+  "title": "Triad Pairs 4: Symmetric Scales",
+  "summary": "The diminished scale repeats every minor 3rd and the whole tone scale every whole step, so their pairs move with them: A and E♭ over four 7(♭9) chords, then the other diminished pairs, then two augmented triads that are the whole tone scale.",
+  "series": {
+    "id": "triad-pairs",
+    "title": "Triad Pairs",
+    "part": 4,
+    "name": "Symmetric Scales"
+  },
+  "level": "Advanced",
+  "order": 5,
+  "helpful": [
+    {
+      "topic": "Triad Pairs 3: Harmonic Minor",
+      "lesson": "triad-pairs-harmonic-minor",
+      "why": "The earlier parts build a pair and pick pairs by the note they leave out; this part does the same with scales that repeat."
+    },
+    {
+      "topic": "the diminished and whole tone scales",
+      "why": "Half step, whole step for eight notes; whole steps only for six."
+    }
+  ],
+  "card": {
+    "title": "Triad Pairs",
+    "subtitle": "Part 4, symmetric scales: pairs that move with the bass",
+    "triadPairs": true,
+    "part": 4
+  }
+}

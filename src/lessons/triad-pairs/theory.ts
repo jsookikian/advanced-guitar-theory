@@ -108,6 +108,7 @@ export const LABELS: Record<string, string[]> = {
   lydaug: ["R", "♭2", "2", "♭3", "3", "4", "♯4", "5", "♯5", "6", "♭7", "7"],
   dim: ["R", "♭9", "9", "♭3", "3", "11", "♭5", "5", "♭13", "6", "♭7", "7"],
   minorT: ["R", "♭9", "9", "♭3", "3", "11", "♭5", "5", "♭13", "13", "♭7", "7"],
+  minor11: ["R", "♭9", "9", "♭3", "3", "11", "♯11", "5", "♭13", "13", "♭7", "7"], // a minor chord with a raised 11 (Dorian ♯4)
 };
 export const ivOver = (table: string, bassPc: number, pitch: number): string => LABELS[table][(((pitch - bassPc) % 12) + 12) % 12];
 
@@ -188,57 +189,97 @@ export function overChord(k: RootDef, o: Over, p: Pair): { pc: number; name: str
   const six = [...p.a.pcs, ...p.b.pcs].map((x: number) => (x - pc + 12) % 12);
   return { pc, name, chord: chordSymbol(name, o.kind) + o.ext, missing: o.scale.filter((x: number) => !six.includes(x)).map((x: number) => LABELS[o.labels][x]) };
 }
-/** The Chords step: every chord the lesson's pair works over, the bass walking up the key (A, C, C, D, E, F♯, F♯ in A). */
-// Part 1's chords: the pair over the chords of its own key where it needs no ♯11 or altered note (A-7, D7, E-7(♭13), F♯ø7 in A). The
-// ♯11 and altered chords in PAIR_USES[0] are later parts' material.
-export const OVER: Over[] = [0, 3, 4, 5].map((i: number) => PAIR_USES[0].over[i]);
-
 // ---- The parts of the series ---------------------------------------------------------------------------------------------------------
-// Every part has the same six steps; what changes is the pair, the scale it comes from and the chords it is played over. All of it is placed
-// against the key's root (the chord's root from part 2 on: A∆7(♯11), A7(alt), A7(♭9), A7(♯5) in the key of A).
+// One part per parent scale: the major scale, melodic minor, harmonic minor, then the symmetric scales. Each part builds one pair of its scale
+// (Why, Build, Shapes; Patterns in part 1 only), then shows the scale's other pairs, each over the chord that wants the note it leaves out, and
+// Explore offers every pair with the chords it fits. All of it is placed against the key's root (A in the key of A).
 export interface PartDef {
   id: string;
-  /** The part's pair; its first chord (`use.over[0]`) is the sound of Why, Build, Shapes and Patterns. */
+  /** The part's pair; its first chord (`use.over[0]`) is the sound of Why, Build, Shapes and Patterns, and its scale is the part's parent. */
   use: PairUse;
   /** How the notes are named over the key's root in those steps (a LABELS table). */
   labels: string;
-  /** The scale Why runs first, how many notes it has, and the notes of it the pair leaves out ([semitones, letters] above the root). */
+  /** The scale Why runs first, and the notes of it the pair leaves out ([semitones, letters] above the root). */
   parent: string;
-  count: string;
   gaps: [number, number][];
-  /** The Chords step: a pair over a chord, one beat each. */
+  /** Whether the part has a Patterns step (part 1 only), and how many beats Shapes has (part 1 also walks the lower string sets). */
+  patterns: boolean;
+  shapes: number;
+  /** The Pairs step: a pair over a chord, one beat each. */
   chords: [PairUse, Over][];
   /** Explore's pairs, each with the chords it is shown over. */
   explore: PairUse[];
 }
-const P1: PairUse = { ...PAIR_USES[0], over: OVER };
-const LYD_MAJ = o(0, 0, "maj7", "(♯11)", "dom", LYDIAN, "Lydian");
-const LYD_7 = o(0, 0, "dom7", "(♯11)", "dom", LYD_DOM, "Lydian dominant");
-const P2: PairUse = { id: "lyd", say: "major triads on the root and the 9", a: [0, 0, "maj"], b: [2, 1, "maj"], over: [LYD_MAJ, LYD_7] };
-const P2MIN: PairUse = { id: "lydmin", say: "minor triads on the 13 and the 7", a: [9, 5, "min"], b: [11, 6, "min"], over: [LYD_MAJ] };
-const P2AUG: PairUse = { id: "lydaug", say: "major on the root, augmented on the ♭7", a: [0, 0, "maj"], b: [10, 6, "aug"], over: [LYD_7] };
-const ALT = o(0, 0, "dom7", "(alt)", "alt", ALTERED, "altered");
-const SUB = o(6, 4, "dom7", "(♯11)", "dom", LYD_DOM, "Lydian dominant"); // the tritone substitute: E♭7(♯11) for A7(alt)
-const P3: PairUse = { id: "alt", say: "major triads on the ♭5 and the ♭13", a: [6, 4, "maj"], b: [8, 5, "maj"], over: [ALT, SUB] };
-const P3AUG: PairUse = { id: "altaug", say: "augmented on the 3, major on the ♭5", a: [4, 3, "aug"], b: [6, 4, "maj"], over: [ALT, SUB, o(1, 1, "min", "(\uE18A7)", "minorT", MEL_MINOR, "melodic minor")] };
-const P3MIN: PairUse = { id: "altmin", say: "minor triads on the ♭9 and the ♯9", a: [1, 1, "min"], b: [3, 2, "min"], over: [ALT, o(10, 6, "hdim", "", "minorT", LOC_NAT2, "Locrian ♮2")] };
-const DIM7 = [[0, 0], [3, 2], [6, 4], [9, 5]].map(([sm, ls]: number[]) => o(sm, ls, "dom7", "(♭9)", "dom", HALF_WHOLE, "half-whole diminished"));
-const P4: PairUse = { id: "dim", say: "major triads a tritone apart", a: [0, 0, "maj"], b: [6, 4, "maj"], over: DIM7 };
-const P4B: PairUse = { id: "dim2", say: "major triads a tritone apart, a minor 3rd higher", a: [3, 2, "maj"], b: [9, 5, "maj"], over: DIM7 };
-const WT7 = [[0, 0], [2, 1], [4, 2], [6, 4], [8, 5], [10, 6]].map(([sm, ls]: number[]) => o(sm, ls, "dom7", "(♯5)", "aug", WHOLE_TONE, "whole tone"));
-const P5: PairUse = { id: "wt", say: "augmented triads a whole step apart", a: [0, 0, "aug"], b: [10, 6, "aug"], over: WT7 };
+const PHRYGIAN = [0, 1, 3, 5, 7, 8, 10];
+const HARM_MINOR = [0, 2, 3, 5, 7, 8, 11];
+const HARM_MAJOR = [0, 2, 4, 5, 7, 8, 11];
+const PHRYG_DOM = [0, 1, 4, 5, 7, 8, 10];
+const LOC_NAT6 = [0, 1, 3, 5, 6, 9, 10];
+const DOR_SHARP4 = [0, 2, 3, 6, 7, 9, 10];
+const MIXO_FLAT2 = [0, 1, 4, 5, 7, 9, 10];
+const MIXO_FLAT6 = [0, 2, 4, 5, 7, 8, 10];
+const MM = "(\uE18A7)"; // the ∆7 of a minor-major chord, A-(∆7)
+
+// Part 1, the major scale: A Dorian is G major from A, and G major holds four pairs, each leaving out one note.
+const A_M7 = o(0, 0, "m7", "", "minorT", DORIAN, "Dorian");
+const C_LYD = o(3, 2, "maj7", "(\u266f11)", "dom", LYDIAN, "Lydian");
+const C_MAJ = o(3, 2, "maj7", "", "dom", LYDIAN, "Lydian");
+const D_7 = o(5, 3, "dom7", "", "dom", MIXO, "Mixolydian");
+const D_SUS = o(5, 3, "dom7sus4", "", "dom", MIXO, "Mixolydian");
+const E_M7 = o(7, 4, "m7", "", "minorT", AEOLIAN, "Aeolian");
+const FS_HD = o(9, 5, "hdim", "", "minorT", LOCRIAN, "Locrian");
+const G_MAJ = o(10, 6, "maj7", "", "dom", IONIAN, "Ionian");
+const B_M7 = o(2, 1, "m7", "", "minorT", PHRYGIAN, "Phrygian");
+const P1: PairUse = { id: "maj", say: "the IV and V of the major scale, two major triads a whole step apart", a: [3, 2, "maj"], b: [5, 3, "maj"], over: [A_M7, C_LYD, FS_HD] };
+const MAJ_23: PairUse = { id: "min", say: "the ii and iii of the major scale, two minor triads a whole step apart", a: [0, 0, "min"], b: [2, 1, "min"], over: [D_7, C_LYD, FS_HD] };
+const MAJ_12: PairUse = { id: "majmin", say: "the I and ii of the major scale, major and minor a whole step apart", a: [10, 6, "maj"], b: [0, 0, "min"], over: [D_SUS, C_MAJ, A_M7] };
+const MAJ_56: PairUse = { id: "majmin2", say: "the V and vi of the major scale, major and minor a whole step apart", a: [5, 3, "maj"], b: [7, 4, "min"], over: [G_MAJ, E_M7, B_M7] };
+
+// Part 2, melodic minor: A melodic minor, and the chords of its modes.
+const A_MM = o(0, 0, "min", MM, "minorT", MEL_MINOR, "melodic minor");
+const A_M6 = o(0, 0, "m6", "", "minorT", MEL_MINOR, "melodic minor");
+const C_AUG = o(3, 2, "maj7", "(\u266f5)", "aug", LYD_AUG, "Lydian augmented");
+const D_LD = o(5, 3, "dom7", "(\u266f11)", "dom", LYD_DOM, "Lydian dominant");
+const E_M6 = o(7, 4, "dom7", "(\u266d13)", "dom", MIXO_FLAT6, "Mixolydian \u266d6");
+const FS_N2 = o(9, 5, "hdim", "", "minorT", LOC_NAT2, "Locrian \u266e2");
+const GS_ALT = o(11, 6, "dom7", "(alt)", "alt", ALTERED, "altered");
+const P2: PairUse = { id: "mel", say: "the \u266dIII and IV of melodic minor, augmented and major a whole step apart", a: [3, 2, "aug"], b: [5, 3, "maj"], over: [A_MM, D_LD, FS_N2, GS_ALT] };
+const MM_45: PairUse = { id: "mel45", say: "the IV and V of melodic minor, two major triads a whole step apart", a: [5, 3, "maj"], b: [7, 4, "maj"], over: [D_LD, GS_ALT, C_AUG] };
+const MM_23: PairUse = { id: "mel23", say: "the ii and \u266dIII of melodic minor, minor and augmented a half step apart", a: [2, 1, "min"], b: [3, 2, "aug"], over: [E_M6, A_MM, D_LD] };
+const MM_12: PairUse = { id: "mel12", say: "the i and ii of melodic minor, two minor triads a whole step apart", a: [0, 0, "min"], b: [2, 1, "min"], over: [A_M6, FS_N2] };
+
+// Part 3, harmonic minor (and harmonic major): A harmonic minor and a minor ii–V–i, B\u00f87, E7(\u266d9), A-(\u22067).
+const A_HM = o(0, 0, "min", MM, "minorT", HARM_MINOR, "harmonic minor");
+const A_HMAJ = o(0, 0, "maj7", "(\u266d13)", "dom", HARM_MAJOR, "harmonic major");
+const B_HD = o(2, 1, "hdim", "", "minorT", LOC_NAT6, "Locrian \u266e6");
+const D_DS4 = o(5, 3, "m7", "(\u266f11)", "minor11", DOR_SHARP4, "Dorian \u266f4");
+const D_M6 = o(5, 3, "m6", "", "minor11", DOR_SHARP4, "Dorian \u266f4");
+const E_PD = o(7, 4, "dom7", "(\u266d9)", "dom", PHRYG_DOM, "Phrygian dominant");
+const E_M2 = o(7, 4, "dom7", "(\u266d9)", "dom", MIXO_FLAT2, "Mixolydian \u266d2");
+const P3: PairUse = { id: "harm", say: "the V and \u266dVI of harmonic minor, two major triads a half step apart", a: [7, 4, "maj"], b: [8, 5, "maj"], over: [A_HM, E_PD, D_DS4] };
+const HM_45: PairUse = { id: "harm45", say: "the iv and V of harmonic minor, minor and major a whole step apart", a: [5, 3, "min"], b: [7, 4, "maj"], over: [E_PD, B_HD, D_M6] };
+const HM_34: PairUse = { id: "harm34", say: "the \u266dIII and iv of harmonic minor, augmented and minor a whole step apart", a: [3, 2, "aug"], b: [5, 3, "min"], over: [B_HD, A_HM, E_PD] };
+const HMAJ: PairUse = { id: "hmaj", say: "the V and \u266dVI of harmonic major, major and augmented a half step apart", a: [7, 4, "maj"], b: [8, 5, "aug"], over: [E_M2, A_HMAJ] };
+
+// Part 4, the symmetric scales: half-whole diminished (a 7(\u266d9) on four roots a minor 3rd apart) and whole tone (a 7(\u266f5) on six).
+const DIM7 = [[0, 0], [3, 2], [6, 4], [9, 5]].map(([sm, ls]: number[]) => o(sm, ls, "dom7", "(\u266d9)", "dom", HALF_WHOLE, "half-whole diminished"));
+const WT7 = [[0, 0], [2, 1], [4, 2], [6, 4], [8, 5], [10, 6]].map(([sm, ls]: number[]) => o(sm, ls, "dom7", "(\u266f5)", "aug", WHOLE_TONE, "whole tone"));
+const P4: PairUse = { id: "dim", say: "two major triads a tritone apart, from half-whole diminished", a: [0, 0, "maj"], b: [6, 4, "maj"], over: DIM7 };
+const DIM_B: PairUse = { id: "dim2", say: "two major triads a tritone apart, a minor 3rd higher", a: [3, 2, "maj"], b: [9, 5, "maj"], over: DIM7 };
+const DIM_M: PairUse = { id: "dimmin", say: "major and minor a minor 3rd apart, from half-whole diminished", a: [0, 0, "maj"], b: [3, 2, "min"], over: [DIM7[0], DIM7[2], DIM7[3]] };
+const WT: PairUse = { id: "wt", say: "two augmented triads a whole step apart: the whole tone scale", a: [0, 0, "aug"], b: [10, 6, "aug"], over: WT7 };
+
 export const PARTS: PartDef[] = [
-  { id: "basics", use: P1, labels: "minor", parent: "Dorian", count: "seven", gaps: [[2, 1]], chords: OVER.map((x: Over): [PairUse, Over] => [P1, x]), explore: [P1] },
-  { id: "sharp11", use: P2, labels: "dom", parent: "Lydian", count: "seven", gaps: [[11, 6]],
-    chords: [[P2, LYD_MAJ], [P2MIN, LYD_MAJ], [P2, LYD_7], [P2AUG, LYD_7]], explore: [P2, P2MIN, P2AUG] },
-  { id: "altered", use: P3, labels: "alt", parent: "Altered", count: "seven", gaps: [[4, 2]],
-    chords: [[P3, ALT], [P3, SUB], [P3AUG, ALT], [P3MIN, ALT]], explore: [P3, P3AUG, P3MIN] },
-  { id: "diminished", use: P4, labels: "dom", parent: "Diminished", count: "eight", gaps: [[3, 2], [9, 5]],
-    chords: [...DIM7.map((x: Over): [PairUse, Over] => [P4, x]), [P4B, DIM7[0]]], explore: [P4, P4B] },
-  { id: "whole-tone", use: P5, labels: "aug", parent: "Whole Tone", count: "six", gaps: [],
-    chords: WT7.map((x: Over): [PairUse, Over] => [P5, x]), explore: [P5] },
+  { id: "major", use: P1, labels: "minor", parent: "Dorian", gaps: [[2, 1]], patterns: true, shapes: 7,
+    chords: [[P1, A_M7], [MAJ_23, D_7], [MAJ_12, D_SUS], [MAJ_56, G_MAJ]], explore: [P1, MAJ_23, MAJ_12, MAJ_56] },
+  { id: "melodic", use: P2, labels: "minor", parent: "Melodic Minor", gaps: [[2, 1]], patterns: false, shapes: 4,
+    chords: [[P2, A_MM], [MM_45, D_LD], [MM_45, GS_ALT], [MM_23, E_M6]], explore: [P2, MM_45, MM_23, MM_12] },
+  { id: "harmonic", use: P3, labels: "minor", parent: "Harmonic Minor", gaps: [[5, 3]], patterns: false, shapes: 4,
+    chords: [[P3, A_HM], [P3, E_PD], [HM_45, E_PD], [HM_34, B_HD], [HMAJ, E_M2]], explore: [P3, HM_45, HM_34, HMAJ] },
+  { id: "symmetric", use: P4, labels: "dom", parent: "Diminished", gaps: [[3, 2], [9, 5]], patterns: false, shapes: 4,
+    chords: [[P4, DIM7[0]], [P4, DIM7[1]], [DIM_B, DIM7[0]], [DIM_M, DIM7[0]], [WT, WT7[0]], [WT, WT7[1]]], explore: [P4, DIM_B, DIM_M, WT] },
 ];
-/** A part by its number in the series (1 to 5); part 1 when there is none. */
+/** A part by its number in the series (1 to 4); part 1 when there is none. */
 export const partOf = (n: number | undefined): PartDef => PARTS[Math.max(0, Math.min(PARTS.length - 1, (n ?? 1) - 1))];
 
 // ---- Grips: one triad on three neighbouring strings ----------------------------------------------------------------------------------

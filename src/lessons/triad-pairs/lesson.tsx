@@ -17,11 +17,11 @@ import { HOME_SET, SET_COUNT, INV_NAMES, QNAME, spots, allSpots, windowFor, scal
 import type { Pair, Spot, TGrip, BoxNote, Over, PairUse, PartDef } from "./theory";
 
 // Triad pairs: two triads with no note in common make a six-note (hexatonic) scale you build yourself. Every part of the series is this one
-// page with the same six steps, set up by its PartDef (theory.ts) and its words (WORDS below): Why runs a scale and then the same notes, less
-// one or two, as two chords; Build makes the scale from the two triads; Shapes moves the pair up the neck and across the string sets; Patterns
-// plays lines over the root; Chords puts pairs over chords; Explore walks each pair's whole scale over each chord on the neck.
-// Part 1 (the basics) is C + D in A Dorian; part 2 puts pairs over ♯11 chords, part 3 over altered dominants, part 4 over diminished 7(♭9)
-// chords, part 5 over whole tone 7(♯5) chords. The last step links to the next part when there is one.
+// page, set up by its PartDef (theory.ts) and its words (WORDS below), one part per parent scale: the major scale, melodic minor, harmonic
+// minor, then the symmetric scales. Why runs the scale and then the same notes, less one or two, as two chords; Build makes the scale from the
+// two triads; Shapes moves the pair up the neck (and, in part 1, across the string sets); Patterns (part 1 only) plays lines over the root;
+// Pairs shows the scale's other pairs, each over the chord that wants the note it leaves out; Explore walks every pair's whole scale over
+// each chord it fits. The last step links to the next part when there is one.
 // Every note is coloured by its triad: blue for the first, orange for the second; this lesson does not use the red root dot.
 interface Helpful { topic: string; why: string; href: string | null }
 declare const __HELPFUL__: Helpful[];
@@ -37,11 +37,10 @@ const EX_USES: PairUse[] = PART.explore;
 const EX_ROWS = Math.ceil(Math.max(...EX_USES.map((u: PairUse) => u.over.length)) / 4);
 // The words that do not need the key: each step's heading and title, and the name block's subtitle on Why's two beats.
 const PART_TEXT: Record<string, { why: string; whyTitle: string; chords: string; chordsTitle: string; whySubs: [string, string] }> = {
-  basics: { why: "Why triad pairs?", whyTitle: "Why play triad pairs", chords: "One pair, many chords.", chordsTitle: "One pair, many chords", whySubs: ["seven notes, one step at a time", "a triad pair"] },
-  sharp11: { why: "The \u266f11 sound.", whyTitle: "Why play this pair over \u266f11 chords", chords: "Major or dominant.", chordsTitle: "Pairs for major and dominant \u266f11 chords", whySubs: ["seven notes, one step at a time", "the chord and the triad a step above"] },
-  altered: { why: "The altered sound.", whyTitle: "Why play this pair over altered chords", chords: "Why it works.", chordsTitle: "The tritone substitute, and two more altered pairs", whySubs: ["the root, 3, \u266d7 and every tension", "every note but the root is tension"] },
-  diminished: { why: "The diminished sound.", whyTitle: "Why play this pair over 7(\u266d9) chords", chords: "Every minor 3rd.", chordsTitle: "One pair on four dominant chords", whySubs: ["eight notes: half step, whole step", "two major triads a tritone apart"] },
-  "whole-tone": { why: "The whole tone sound.", whyTitle: "Why play this pair over 7(\u266f5) chords", chords: "Every whole step.", chordsTitle: "One pair on six dominant chords", whySubs: ["six notes, whole steps only", "two augmented triads"] },
+  major: { why: "Why triad pairs?", whyTitle: "Why play triad pairs", chords: "Four pairs, one scale.", chordsTitle: "The major scale\u2019s four pairs", whySubs: ["seven notes, one step at a time", "a triad pair"] },
+  melodic: { why: "Melodic minor.", whyTitle: "A new triad: augmented", chords: "The scale\u2019s other pairs.", chordsTitle: "Melodic minor\u2019s pairs, over its chords", whySubs: ["minor with a major 6 and 7", "augmented and major"] },
+  harmonic: { why: "Harmonic minor.", whyTitle: "Major triads a half step apart", chords: "A minor key.", chordsTitle: "Harmonic minor\u2019s pairs, over a minor ii\u2013V\u2013i", whySubs: ["minor with a major 7", "major triads a half step apart"] },
+  symmetric: { why: "Symmetric scales.", whyTitle: "Scales that repeat, pairs that move", chords: "Move the bass, keep the pair.", chordsTitle: "Diminished and whole tone pairs", whySubs: ["eight notes: half step, whole step", "two major triads a tritone apart"] },
 };
 const PT = PART_TEXT[PART.id];
 
@@ -58,10 +57,16 @@ const btn = (primary: boolean, disabled: boolean): CSSProperties => ({
 });
 const selectStyle: CSSProperties = { height: CH, width: "100%", boxSizing: "border-box", fontFamily: SANS, fontSize: CFS, fontWeight: 500, color: INK, backgroundColor: PAGE, border: BORDER, borderRadius: RAD, padding: "0 26px 0 12px", lineHeight: "18px", colorScheme: "only light", cursor: "pointer", backgroundImage: "linear-gradient(45deg, transparent 50%, #4d3533 50%), linear-gradient(135deg, #4d3533 50%, transparent 50%)", backgroundPosition: "calc(100% - 15px) 50%, calc(100% - 10px) 50%", backgroundSize: "5px 5px, 5px 5px", backgroundRepeat: "no-repeat" };
 
-const STEP_LABEL = ["Why", "Build", "Shapes", "Patterns", "Chords", "Explore"];
-const STEP_TITLE = [PT.whyTitle, "Build your own six-note scale", "Move the pair up the neck", "Patterns over the root", PT.chordsTitle, "The whole scale over each chord"];
+// The kinds of step; a part's steps are some of them in this order (Patterns only in part 1). `card` in App is the place in the nav and
+// `step` the kind of step there.
 const WHY = 0; const BUILD = 1; const SHAPES = 2; const PATTERNS = 3; const CHORDS = 4; const EXPLORE = 5;
-const TOTAL = STEP_LABEL.length;
+const KIND_LABEL = ["Why", "Build", "Shapes", "Patterns", "Pairs", "Explore"];
+const KIND_TITLE = [PT.whyTitle, "Build your own six-note scale", "Move the pair up the neck", "Patterns over the root", PT.chordsTitle, "The whole scale over each chord"];
+const STEPS: number[] = PART.patterns ? [WHY, BUILD, SHAPES, PATTERNS, CHORDS, EXPLORE] : [WHY, BUILD, SHAPES, CHORDS, EXPLORE];
+const STEP_LABEL = STEPS.map((x: number) => KIND_LABEL[x]);
+const STEP_TITLE = STEPS.map((x: number) => KIND_TITLE[x]);
+const TOTAL = STEPS.length;
+const EX_AT = STEPS.indexOf(EXPLORE);
 
 
 // The Patterns step's lines: the order of the six notes of the spot (0 to 2 the first triad bottom up, 3 to 5 the second). A last beat climbs
@@ -78,12 +83,12 @@ const TUT_STEPS: TutStep[] = [
   { at: [WHY, 1], live: true, sel: ".drop-card p", title: "One idea at a time", text: "Read one sentence at a time. Every note and interval in the text is a circle, coloured like its dot." },
   { at: [WHY, 1], live: true, sel: "#drop-hear", title: "Hear it", text: "Plays what is on the board: a chord, a scale or a line." },
   { at: [WHY, 1], live: true, settings: true, sel: 'button[aria-label="Display settings"]', also: "#drop-settings", title: "Settings", text: "Key, Left-handed, Sound, Drone, Show tutorial and Share image live here." },
-  { at: [WHY, 1], sel: 'nav[aria-label="Lesson steps"]', title: "The steps", text: "Six steps. Tap any one to jump straight to it." },
+  { at: [WHY, 1], sel: 'nav[aria-label="Lesson steps"]', title: "The steps", text: `${TOTAL === 6 ? "Six" : "Five"} steps. Tap any one to jump straight to it.` },
   { at: [WHY, 1], sel: "#drop-nav", title: "Back and Continue", text: "Walk through the beats with Continue and Back. The left and right arrow keys work too." },
   EX_USES.length > 1
-    ? { at: [EXPLORE, 0], live: true, sel: "#drop-uses", title: "Pick a pair", text: "The pairs, and under each the chords it works over. Tap a chord to see the pair\u2019s whole scale as that chord\u2019s tensions and hear it over the bass." }
-    : { at: [EXPLORE, 0], live: true, sel: "#drop-uses", title: "Pick a chord", text: "The chords this pair works over. Tap one to see the pair\u2019s whole scale as that chord\u2019s tensions and hear it over the bass." },
-  { at: [EXPLORE, 0], live: true, sel: "#drop-board", title: "Walk the neck", text: "The arrows at the board’s edges move both triads to their next shapes up or down the neck." },
+    ? { at: [EX_AT, 0], live: true, sel: "#drop-uses", title: "Pick a pair", text: "The pairs, and under each the chords it works over. Tap a chord to see the pair\u2019s whole scale as that chord\u2019s tensions and hear it over the bass." }
+    : { at: [EX_AT, 0], live: true, sel: "#drop-uses", title: "Pick a chord", text: "The chords this pair works over. Tap one to see the pair\u2019s whole scale as that chord\u2019s tensions and hear it over the bass." },
+  { at: [EX_AT, 0], live: true, sel: "#drop-board", title: "Walk the neck", text: "The arrows at the board’s edges move both triads to their next shapes up or down the neck." },
 ];
 
 function App() {
@@ -134,10 +139,12 @@ function App() {
     return best;
   };
   const CHS: [PairUse, Over][] = PART.chords;
-  const COUNTS = [2, 3, 4 + (SET_COUNT - 1), LINE_ORDERS.length + 1, CHS.length, 1];
-  const nBeats = COUNTS[card];
+  // Beats in each kind of step (indexed by kind, not by place: parts 2 on have no Patterns).
+  const step: number = STEPS[card] ?? WHY;
+  const COUNTS = [2, 3, PART.shapes, LINE_ORDERS.length + 1, CHS.length, 1];
+  const nBeats = COUNTS[step];
   const bi = Math.min(beat, nBeats - 1);
-  const onExplore = card === EXPLORE;
+  const onExplore = step === EXPLORE;
 
   const go = (i: number, b = 0): void => {
     const t = Math.max(0, Math.min(TOTAL - 1, i));
@@ -186,7 +193,7 @@ function App() {
   const eo: Over = EU.over[Math.min(exOver, EU.over.length - 1)];
   const ec = overChord(k, eo, exP);
   const exList: Spot[] = allSpots(exP, exSet);
-  useEffect(() => { setExPos(nearestSpot(allSpots(pairUse(k, EX_USES[exPairI]), exSet), [...home.a.frets, ...home.b.frets])); }, [keyId, card === EXPLORE]);
+  useEffect(() => { setExPos(nearestSpot(allSpots(pairUse(k, EX_USES[exPairI]), exSet), [...home.a.frets, ...home.b.frets])); }, [keyId, step === EXPLORE]);
   const exPi = Math.min(exPos, exList.length - 1);
   // The Chords step: a pair over a chord each beat. The part's own pair stays where it is; another pair sits in the position nearest it.
   const CHP: Pair[] = CHS.map(([u]: [PairUse, Over]) => pairUse(k, u));
@@ -194,40 +201,40 @@ function App() {
   const ci = Math.min(bi, CHS.length - 1);
   const ov: Over = CHS[ci][1];
   const bass = overChord(k, ov, CHP[ci]);
-  const pair: Pair = onExplore ? exP : card === CHORDS ? CHP[ci] : P;
+  const pair: Pair = onExplore ? exP : step === CHORDS ? CHP[ci] : P;
   // Shapes, after the mixed position: the pair on each lower string set (D G B, then A D G, then E A D), in the same area of the neck.
   const setSpot = (set: number): Spot => { const list = spots(P, set); return list[nearestSpot(list, [...home.a.frets, ...home.b.frets])]; };
   const shapeAt = (i: number): Spot => (i < 3 ? HS[Math.min(i, HS.length - 1)] : i === 3 ? mixed : setSpot(HOME_SET - (i - 3)));
-  const spot: Spot = card === SHAPES ? shapeAt(bi) : onExplore ? exList[exPi] : card === CHORDS ? chordSpot(ci) : home;
+  const spot: Spot = step === SHAPES ? shapeAt(bi) : onExplore ? exList[exPi] : step === CHORDS ? chordSpot(ci) : home;
   // Patterns, last beat: climb through one position, the second triad's lower shape, the first triad, then its upper shape, each bottom up.
   const climb: TGrip[] = [mixed.b, mixAt.a, mixAt.b].sort((x: TGrip, y: TGrip) => x.pitches[0] - y.pitches[0]);
-  const climbing = card === PATTERNS && bi === CLIMB;
+  const climbing = step === PATTERNS && bi === CLIMB;
   const intervals = show === "intervals";
   // Intervals are counted from the bass: the key's root, or the chord's bass note in Chords and Explore, named as tensions of that chord.
-  const label = (pitch: number, nm: string): string => (!intervals ? nm : card === CHORDS ? ivOver(ov.labels, bass.pc, pitch) : onExplore ? ivOver(eo.labels, ec.pc, pitch) : ivOver(PART.labels, k.pc, pitch));
+  const label = (pitch: number, nm: string): string => (!intervals ? nm : step === CHORDS ? ivOver(ov.labels, bass.pc, pitch) : onExplore ? ivOver(eo.labels, ec.pc, pitch) : ivOver(PART.labels, k.pc, pitch));
 
   // Build brings the triads in one at a time: the first, then the second (the other faint), then the scale they make.
-  const lit = (which: number): boolean => card !== BUILD || bi >= 2 || which === bi;
-  const fresh = (which: number): boolean => card === BUILD && bi < 2 && which === bi;
+  const lit = (which: number): boolean => step !== BUILD || bi >= 2 || which === bi;
+  const fresh = (which: number): boolean => step === BUILD && bi < 2 && which === bi;
   const grips: TGrip[] = climbing ? climb : [spot.a, spot.b];
   const spotVoices: Voice[] = grips.flatMap((g: TGrip) => g.frets.map((f: number, j: number): Voice => ({ s: g.strings[j], f, fill: COLOR[g.which], label: label(g.pitches[j], g.names[j]), op: lit(g.which) ? 1 : 0.22, halo: fresh(g.which) })));
   // The whole position on all six strings: Why's first beat (the key's Dorian, all seven notes, in ink: just a scale) and Build's last (the six).
-  const plain = card === WHY && bi === 0;
+  const plain = step === WHY && bi === 0;
   // Explore's Scale tab: the pair's six notes in the position of the current spot.
-  const onBox = plain || (card === BUILD && bi === 2) || card === CHORDS || (onExplore && exScale);
-  const box: BoxNote[] = !onBox ? [] : onExplore || card === CHORDS ? scaleBox(pair, spot) : scaleBox(P, home, plain ? gaps : []);
+  const onBox = plain || (step === BUILD && bi === 2) || step === CHORDS || (onExplore && exScale);
+  const box: BoxNote[] = !onBox ? [] : onExplore || step === CHORDS ? scaleBox(pair, spot) : scaleBox(P, home, plain ? gaps : []);
   const boxVoices: Voice[] = box.map((b: BoxNote): Voice => ({ s: b.s, f: b.f, fill: plain || b.which < 0 ? INK : COLOR[b.which], label: label(b.pitch, b.name), op: 1, halo: false }));
   const voices: Voice[] = onBox ? boxVoices : spotVoices;
   const allFrets = onBox ? box.map((b: BoxNote) => b.f) : grips.flatMap((g: TGrip) => g.frets);
   const wl = windowFor(allFrets);
-  const lineOrder = LINE_ORDERS[card === PATTERNS && bi < CLIMB ? bi : 0];
+  const lineOrder = LINE_ORDERS[step === PATTERNS && bi < CLIMB ? bi : 0];
   const spotPitches = [...spot.a.pitches, ...spot.b.pitches];
 
   // ---- The name above the board: both triads, each in its colour --------------------------------------------------------------
   const nameA = triadName(pair, 0);
   const nameB = triadName(pair, 1);
-  const showA = !plain && (card !== BUILD || bi !== 1);
-  const showB = !plain && (card !== BUILD || bi !== 0);
+  const showA = !plain && (step !== BUILD || bi !== 1);
+  const showB = !plain && (step !== BUILD || bi !== 0);
   const plainName = `${I} ${PART.parent}`;
   const name = plain ? plainName : showA && showB ? `${nameA} + ${nameB}` : showA ? nameA : nameB;
   const SUBS: string[][] = [
@@ -238,7 +245,7 @@ function App() {
     CHS.map(([, o]: [PairUse, Over], i: number) => { const b = overChord(k, o, CHP[i]); return `over ${b.name}: ${b.chord}`; }),
     [""],
   ];
-  const nameSub = SUBS[card][Math.min(bi, SUBS[card].length - 1)] ?? "";
+  const nameSub = SUBS[step][Math.min(bi, SUBS[step].length - 1)] ?? "";
 
   // ---- Sound ------------------------------------------------------------------------------------------------------------------
   const playDot = (s: number, f: number): void => { void pluck(OPEN_MIDI[s] + f, 0.8); };
@@ -257,11 +264,11 @@ function App() {
   const phrase = (): { notes: number[]; style: "arpeggio" | "strum"; inOrder: boolean; bass?: number } => {
     const both = [...spot.a.pitches, ...spot.b.pitches];
     // The whole position, every note from the lowest to the highest.
-    if (onBox) return { notes: box.map((b: BoxNote) => b.pitch), style: "arpeggio", inOrder: false, bass: card === CHORDS ? low(bass.pc) : onExplore ? low(ec.pc) : undefined };
+    if (onBox) return { notes: box.map((b: BoxNote) => b.pitch), style: "arpeggio", inOrder: false, bass: step === CHORDS ? low(bass.pc) : onExplore ? low(ec.pc) : undefined };
     if (climbing) return { notes: climb.flatMap((g: TGrip) => g.pitches), style: "arpeggio", inOrder: true, bass: pedal() };
-    if (card === BUILD) return { notes: bi ? spot.b.pitches : spot.a.pitches, style: "strum", inOrder: false };
-    if (card === WHY || card === PATTERNS) return { notes: lineOrder.map((j: number) => spotPitches[j]), style: "arpeggio", inOrder: true, bass: pedal() };
-    if (card === CHORDS) return { notes: both, style: "arpeggio", inOrder: true, bass: low(bass.pc) };
+    if (step === BUILD) return { notes: bi ? spot.b.pitches : spot.a.pitches, style: "strum", inOrder: false };
+    if (step === WHY || step === PATTERNS) return { notes: lineOrder.map((j: number) => spotPitches[j]), style: "arpeggio", inOrder: true, bass: pedal() };
+    if (step === CHORDS) return { notes: both, style: "arpeggio", inOrder: true, bass: low(bass.pc) };
     if (onExplore) return { notes: both, style: "arpeggio", inOrder: true, bass: low(ec.pc) };
     return { notes: both, style: "arpeggio", inOrder: true };
   };
@@ -276,7 +283,7 @@ function App() {
   const stepPos = (d: number): void => { const t = exPi + d; if (t >= 0 && t < exList.length) setExPos(t); };
   const canPos = (d: number): boolean => { const t = exPi + d; return t >= 0 && t < exList.length; };
   const next = (): void => { if (bi < nBeats - 1) { setDir(1); setBeat(bi + 1); } else go(card === TOTAL - 1 ? 0 : card + 1); };
-  const prevBeat = (): void => { if (bi > 0) { setDir(-1); setBeat(bi - 1); return; } if (card > 0) go(card - 1, COUNTS[card - 1] - 1); };
+  const prevBeat = (): void => { if (bi > 0) { setDir(-1); setBeat(bi - 1); return; } if (card > 0) go(card - 1, COUNTS[STEPS[card - 1]] - 1); };
   const navRef = useRef<{ next: () => void; prev: () => void; step: (d: number) => void; play: () => void }>({ next: () => {}, prev: () => {}, step: () => {}, play: () => {} });
   navRef.current = { next, prev: prevBeat, step: (d: number) => stepPos(lefty ? -d : d), play: playShown };
   useEffect(() => {
@@ -293,7 +300,7 @@ function App() {
       }
       const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
       if (!d) return;
-      if (cardRef.current === EXPLORE) navRef.current.step(d);
+      if (STEPS[cardRef.current] === EXPLORE) navRef.current.step(d);
       else if (d > 0) navRef.current.next();
       else navRef.current.prev();
     };
@@ -335,8 +342,10 @@ function App() {
   // The part's own words. Why and Build are written for each part; Shapes may replace its first three beats; Chords may lead into a beat
   // (`intro`) or close it (`outro`) around the generic sentence (the pair over the bass, and the scale it makes there).
   interface Words { why: ReactNode[]; build: ReactNode[]; shapes?: (i: number, both: ReactNode) => ReactNode | null; intro: (i: number) => ReactNode; outro: (i: number) => ReactNode }
+  // A pair of the Pairs step by name, kept on one line.
+  const both = (i: number): ReactNode => <span style={{ whiteSpace: "nowrap" }}>{nameNode(CHP[i], 0)} + {nameNode(CHP[i], 1)}</span>;
   const WORDS: Record<string, () => Words> = {
-    basics: () => ({
+    major: () => ({
       why: [
         <>Run {keyPip()} Dorian up the neck and it sounds like what it is: a scale, seven notes, one step after another.</>,
         <>Now leave out its {inkIv("2")} and play the rest as two chords, {nameNode(P, 0)} then {nameNode(P, 1)}. The line leaps instead of stepping and every note belongs to a chord, so it sounds like a melody. That is a triad pair.</>,
@@ -346,61 +355,70 @@ function App() {
         <>The same shape two frets up is {tName(P, 1)}: {triadNotes(P, 1)}. Not one note in common with {nameNode(P, 0)}.</>,
         <>Together they make a six-note scale, {scaleNotes(P, k.pc)}: {keyPip()} Dorian without its {inkIv("2")}. You built it from two chords, so every note belongs to one of them.</>,
       ],
-      intro: (i: number) => (i === 0 ? <>Keep the shapes and change the bass. </> : CHS[i - 1][1].semis === CHS[i][1].semis ? <>Same bass, another chord. </> : null),
-      outro: (i: number) => (i === CHS.length - 1 ? <> Same six notes, {CHS.length} chords.</> : null),
+      intro: (i: number) => [
+        <>{keyPip()} Dorian has the notes of {inkIv(spellAt(k, 6, 10))} major, and they hold four pairs. Each leaves out one note, and that note picks the chord. </>,
+        <>A dominant 7 avoids its 11, which rubs against the 3. {both(1)} leaves it out. </>,
+        <>Same bass, a sus chord: now the 3 is the note to leave out, so {both(2)}. </>,
+        <>A major 7 avoids its 11 too: {both(3)}. </>,
+      ][i] ?? null,
+      outro: (i: number) => (i === CHS.length - 1 ? <> Pick the pair by the note it leaves out.</> : null),
     }),
-    sharp11: () => ({
+    melodic: () => ({
       why: [
-        <>Run {keyPip()} Lydian up the neck: a major scale with its 4th raised, the {inkIv("\u266f11")}. Seven notes, one step after another, and it sounds like a scale.</>,
-        <>Now leave out its {inkIv("7")} and play the rest as two chords, {nameNode(P, 0)} then {nameNode(P, 1)}: the chord itself, then the major triad a whole step above it, {homeIv(1)}. Those three are the bright sound of a {"\u266f"}11 chord.</>,
+        <>Run {keyPip()} melodic minor up the neck: a minor scale with a major {inkIv("6")} and {inkIv("7")}. It holds a triad no major scale has, the augmented triad.</>,
+        <>Leave out its {inkIv("2")} and play the rest as two chords, {nameNode(P, 0)} then {nameNode(P, 1)}: an augmented triad and the major triad a whole step above it.</>,
       ],
       build: [
-        <>Start with {tName(P, 0)} on the top three strings: {triadNotes(P, 0)}. It is the chord: {homeIv(0)}.</>,
-        <>The same shape two frets up is {tName(P, 1)}: {triadNotes(P, 1)}. Over {keyPip()} it is {homeIv(1)}, with not one note in common with {nameNode(P, 0)}.</>,
-        <>Together they make {scaleNotes(P, k.pc)}: {keyPip()} Lydian without its {inkIv("7")}. With no 7 in it, the pair fits a major 7 chord and a dominant 7 alike.</>,
+        <>Start with {tName(P, 0)} on the top three strings: {triadNotes(P, 0)}. Each note is a major 3rd from the next, all the way round.</>,
+        <>A whole step up is {tName(P, 1)}: {triadNotes(P, 1)}. Not one note in common with {nameNode(P, 0)}.</>,
+        <>Together they make {scaleNotes(P, k.pc)}: {keyPip()} melodic minor without its {inkIv("2")}. Over {keyPip()}: {homeIv(0)} and {homeIv(1)}, the minor-major sound.</>,
       ],
-      intro: (i: number) => [<>The pair you built, over a major 7 chord. </>, <>The major 7 has a second pair, {nameNode(CHP[1], 0)} + {nameNode(CHP[1], 1)}: the minor triads on its 13 and 7, so the line has the 7 in it. </>, <>Back to the pair you built, now over a dominant chord: it has no 7 in it, so nothing clashes with the {"\u266d"}7. </>, <>To put the {"\u266d"}7 in the line, keep {nameNode(CHP[3], 0)} and swap the upper triad for {nameNode(CHP[3], 1)}, the augmented triad on the {"\u266d"}7. </>][i] ?? null,
+      intro: (i: number) => [
+        <>The pair you built, over the minor-major chord. </>,
+        <>The scale holds a pair you know, major triads a whole step apart: {both(1)}. Over its 4th note they are the {"\u266f"}11 sound. </>,
+        <>Move the bass a tritone, to the tritone substitute: the same six notes are every altered tension. </>,
+        <>Over its 5th note, {both(3)} leaves out the 11, which a dominant chord avoids. </>,
+      ][i] ?? null,
       outro: () => null,
     }),
-    altered: () => ({
+    harmonic: () => ({
       why: [
-        <>Run {keyPip()} altered up the neck: the root, the {inks(["3", "\u266d7"], " and ")}, and every tension a dominant can bend, {inks(["\u266d9", "\u266f9", "\u266d5", "\u266d13"])}. Seven notes, one step after another.</>,
-        <>Now leave out its {inkIv("3")} and play the rest as two chords, {nameNode(P, 0)} then {nameNode(P, 1)}: two major triads a whole step apart, the same shape as part 2{"\u2019"}s pair. Over {keyPip()} every note but the root is tension.</>,
+        <>Run {keyPip()} harmonic minor up the neck: a minor scale with a major {inkIv("7")}, the note that makes a minor key{"\u2019"}s V chord a dominant.</>,
+        <>Leave out its {inkIv("4")} and play the rest as two chords, {nameNode(P, 0)} then {nameNode(P, 1)}: two major triads only a half step apart, a pair no major scale has.</>,
       ],
       build: [
-        <>Start with {tName(P, 0)} on the top three strings: {triadNotes(P, 0)}. Over {keyPip()}: {homeIv(0)}.</>,
-        <>The same shape two frets up is {tName(P, 1)}: {triadNotes(P, 1)}. Over {keyPip()}: {homeIv(1)}.</>,
-        <>Together they make {scaleNotes(P, k.pc)}: {keyPip()} altered without its {inkIv("3")}. Leave the 3 to the chord and let the line play the tension.</>,
+        <>Start with {tName(P, 0)} on the top three strings: {triadNotes(P, 0)}. It is the V chord of {keyPip()} minor.</>,
+        <>A half step up is {tName(P, 1)}: {triadNotes(P, 1)}. Each of its notes is one fret above one of {nameNode(P, 0)}{"\u2019"}s.</>,
+        <>Together they make {scaleNotes(P, k.pc)}: {keyPip()} harmonic minor without its {inkIv("4")}.</>,
       ],
-      intro: (i: number) => [<>The pair you built, over the altered chord. </>, <>Move the bass a tritone, to the tritone substitute: it shares the 3 and 7, and the same six notes are part 2{"\u2019"}s {"\u266f"}11 sound. </>, <>To keep the 3 in the line, keep {nameNode(CHP[2], 1)} and swap the other triad for {nameNode(CHP[2], 0)}, the augmented triad on the 3. </>, <>Or two minor triads, {nameNode(CHP[3], 0)} + {nameNode(CHP[3], 1)}, on the {"\u266d"}9 and the {"\u266f"}9: every note is tension and the bass keeps the root. </>][i] ?? null,
+      intro: (i: number) => [
+        <>The pair you built, over the minor-major chord. </>,
+        <>Now put the V in the bass: {nameNode(CHP[1], 1)} sits a half step above the chord, its {inkIv("\u266d9")}. </>,
+        <>To get the {inkIv("\u266d7")} into the line, swap {nameNode(CHP[1], 1)} for {nameNode(CHP[2], 0)}: the iv and the V. </>,
+        <>The ii of a minor key is half-diminished, and {both(3)} leaves its root to the bass. </>,
+        <>Raise the scale{"\u2019"}s {inkIv("\u266d3")} to a {inkIv("3")} and it is harmonic major: {nameNode(CHP[1], 1)} becomes {nameNode(CHP[4], 1)} and the V gets a 13. </>,
+      ][i] ?? null,
       outro: () => null,
     }),
-    diminished: () => ({
+    symmetric: () => ({
       why: [
-        <>Run {keyPip()} half-whole diminished up the neck: a half step, then a whole step, over and over. Eight notes, and it still sounds like a scale.</>,
-        <>Now leave out its {inks(["\u266f9", "13"], " and ")} and play the rest as two chords, {nameNode(P, 0)} then {nameNode(P, 1)}: two major triads a tritone apart, the chord and {homeIv(1)} above it.</>,
+        <>Run {keyPip()} half-whole diminished up the neck: a half step, then a whole step, over and over. The pattern repeats every minor 3rd, so the scale does too.</>,
+        <>Leave out its {inks(["\u266f9", "13"], " and ")} and play the rest as two chords, {nameNode(P, 0)} then {nameNode(P, 1)}: two major triads a tritone apart: the chord, and over it {homeIv(1)}.</>,
       ],
       build: [
         <>Start with {tName(P, 0)} on the top three strings: {triadNotes(P, 0)}, the chord: {homeIv(0)}.</>,
         <>A tritone up is {tName(P, 1)}: {triadNotes(P, 1)}. Over {keyPip()} it is {homeIv(1)}, the sound of a 7({"\u266d"}9) chord.</>,
         <>Together they make {scaleNotes(P, k.pc)}: {keyPip()} half-whole diminished without its {inks(["\u266f9", "13"], " or ")}.</>,
       ],
-      intro: (i: number) => [<>The pair you built, over its dominant chord. </>, <>The scale repeats every minor 3rd, so move the bass up three frets and the same pair fits again. </>, <>Another minor 3rd: now the two triads have swapped jobs. </>, <>And once more. </>, <>The scale has a second pair a minor 3rd up, {nameNode(CHP[4], 0)} + {nameNode(CHP[4], 1)}: with the first it covers all eight notes. </>][i] ?? null,
-      outro: (i: number) => (i === 3 ? <> Four chords, one pair.</> : null),
-    }),
-    "whole-tone": () => ({
-      why: [
-        <>Run {keyPip()} whole tone up the neck: whole steps only. Six notes, each the same distance from the next.</>,
-        <>Take every other note and you have two augmented triads, {nameNode(P, 0)} and {nameNode(P, 1)}: {homeIv(0)} and {homeIv(1)}. This pair is the whole scale; nothing is left out.</>,
-      ],
-      build: [
-        <>Start with {tName(P, 0)} on the top three strings: {triadNotes(P, 0)}. Its notes are a major 3rd apart all the way round.</>,
-        <>A whole step away is {tName(P, 1)}: {triadNotes(P, 1)}. Over {keyPip()}: {homeIv(1)}.</>,
-        <>Together they make {scaleNotes(P, k.pc)}: all of {keyPip()} whole tone.</>,
-      ],
-      shapes: (i: number, both: ReactNode) => [<>An augmented triad has one shape in every inversion: {both}.</>, <>Four frets up, the same shapes again, each note moved up to the next in its triad: {both}.</>, <>And four more: {both}. Learn one shape and you know them all.</>][i] ?? null,
-      intro: (i: number) => [<>The pair you built, over its dominant chord. </>, <>The scale repeats every whole step, so every note of it can be the root. </>][i] ?? null,
-      outro: (i: number) => (i === CHS.length - 1 ? <> Six chords, one pair.</> : null),
+      intro: (i: number) => [
+        <>The pair you built, over its dominant chord. </>,
+        <>Move the bass up a minor 3rd and the same pair fits again: it works on four roots. </>,
+        <>The scale holds four major triads a minor 3rd apart, and {both(2)} is the other tritone pair. </>,
+        <>Or mix the kinds: {both(3)}, a minor 3rd apart, puts the {inks(["\u266f9", "\u266f11"], " and ")} in the line. </>,
+        <>Whole steps only: the whole tone scale is two augmented triads, {both(4)}, nothing left out. </>,
+        <>It repeats every whole step, so the same pair fits over all six of its notes. </>,
+      ][i] ?? null,
+      outro: () => null,
     }),
   };
   const W: Words = WORDS[PART.id]();
@@ -418,7 +436,7 @@ function App() {
       : i === 0 ? (gap ? <>Both triads in {INV_NAMES[s.a.inv].toLowerCase()}: {both}, one shape {gap} apart.</> : <>{nameNode(P, 0)} in {INV_NAMES[s.a.inv].toLowerCase()} and the {nameNode(P, 1)} shape nearest it: {both}.</>)
       : i === 1 ? (gap ? <>Up the neck, the next inversion of each: {both}. Still one shape, {gap} apart.</> : <>Up the neck, the next shape of each: {both}.</>)
       : i === 2 ? <>And the next: {both}. Three shapes, then they repeat an octave up.</>
-      : i === 3 ? <>They don’t have to move together. Keep {nameNode(P, 0)} as {notesOf(P, s.a)} and take the other {nameNode(P, 1)} shape beside it, {notesOf(P, s.b)}: all six notes in one hand position.</>
+      : i === 3 ? <>They don’t have to move together. Keep {nameNode(P, 0)} as {notesOf(P, s.a)} and take the other {nameNode(P, 1)} shape beside it, {notesOf(P, s.b)}: all six notes in one hand position.{PART.shapes === 4 ? " Explore has every string set." : null}</>
       : i === 4 ? <>Now down a string set, in the same part of the neck: on the D, G and B strings the pair is {both}. The B string changes the shapes.</>
       : i === 5 ? <>On the A, D and G strings: {both}. From here down the strings are all a 4th apart, so the shapes stay the same.</>
       : <>And on the low E, A and D strings: {both}. Every string set has all three inversions; Explore walks them all.</>;
@@ -446,7 +464,7 @@ function App() {
     { head: PT.chords, beats: CHS.map((_: [PairUse, Over], i: number) => chordsSay(i)) },
     { head: EX_USES.length > 1 ? "Pick a pair." : "Over each chord.", beats: [exploreSay(EU, Math.min(exOver, EU.over.length - 1))] },
   ];
-  const sc = SCRIPT[card];
+  const sc = SCRIPT[step];
   const cb: Say = sc.beats[Math.min(bi, sc.beats.length - 1)];
 
   const sharePng = (): void => {
@@ -548,7 +566,7 @@ function App() {
         {onExplore ? (
           <div id="drop-uses" style={{ display: "flex", flexDirection: "column", gap: 5, backgroundColor: PAGE }}>
             {EX_USES.length > 1 ? (
-            <div role="radiogroup" aria-label="Pair" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 5, backgroundColor: PAGE }}>
+            <div role="radiogroup" aria-label="Pair" style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(EX_USES.length, 4)}, 1fr)`, gap: 5, backgroundColor: PAGE }}>
               {EX_USES.map((u: PairUse, i: number) => {
                 const p = pairUse(k, u);
                 const on = i === exPairI;

@@ -1,0 +1,29 @@
+{
+  "title": "Triad Pairs 2: Melodic Minor",
+  "summary": "Melodic minor holds a triad the major scale doesn’t: the augmented. Build C+ and D from A melodic minor, then find the scale’s other pairs over the chords of its modes: the minor-major chord, the ♯11 dominant and the altered dominant.",
+  "series": {
+    "id": "triad-pairs",
+    "title": "Triad Pairs",
+    "part": 2,
+    "name": "Melodic Minor"
+  },
+  "level": "Advanced",
+  "order": 5,
+  "helpful": [
+    {
+      "topic": "Triad Pairs 1: The Major Scale",
+      "lesson": "triad-pairs",
+      "why": "Part 1 builds a pair, plays it up the neck and in patterns, and picks a pair by the note it leaves out."
+    },
+    {
+      "topic": "the melodic minor scale and its modes",
+      "why": "A minor scale with a major 6 and 7; its modes give the Lydian dominant and altered chords."
+    }
+  ],
+  "card": {
+    "title": "Triad Pairs",
+    "subtitle": "Part 2, melodic minor: the augmented triad, and the ♯11 and altered sounds",
+    "triadPairs": true,
+    "part": 2
+  }
+}

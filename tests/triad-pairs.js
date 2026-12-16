@@ -6,13 +6,13 @@ const path = require('path'), fs = require('fs');
 const { launch, open, go, frames, settle, runner } = require('./helpers');
 const { F, finish } = runner('triad-pairs');
 const BLUE = 'rgb(36, 72, 216)', ORANGE = 'rgb(210, 74, 28)', INK = 'rgb(77, 53, 51)';
-// Each part: its pairs in Explore (data-pair ids, in order) and how many chords each goes over.
+// Each part: its steps (Why, Build, Shapes, Patterns, Pairs, Explore; Patterns in part 1 only), its pairs in Explore (data-pair ids, in order)
+// and how many chords each goes over.
 const PARTS = [
-  { id: 'triad-pairs', n: 1, pairs: { maj: 4 } },
-  { id: 'triad-pairs-sharp-11', n: 2, pairs: { lyd: 2, lydmin: 1, lydaug: 1 } },
-  { id: 'triad-pairs-altered', n: 3, pairs: { alt: 2, altaug: 3, altmin: 2 } },
-  { id: 'triad-pairs-diminished', n: 4, pairs: { dim: 4, dim2: 4 } },
-  { id: 'triad-pairs-whole-tone', n: 5, pairs: { wt: 6 } },
+  { id: 'triad-pairs', n: 1, steps: 'WBSPCE', pairs: { maj: 3, min: 3, majmin: 3, majmin2: 3 } },
+  { id: 'triad-pairs-melodic-minor', n: 2, steps: 'WBSCE', pairs: { mel: 4, mel45: 3, mel23: 3, mel12: 2 } },
+  { id: 'triad-pairs-harmonic-minor', n: 3, steps: 'WBSCE', pairs: { harm: 3, harm45: 3, harm34: 3, hmaj: 2 } },
+  { id: 'triad-pairs-symmetric', n: 4, steps: 'WBSCE', pairs: { dim: 4, dim2: 4, dimmin: 3, wt: 6 } },
 ];
 
 const state = (pg) => pg.evaluate(() => {
@@ -25,6 +25,7 @@ const state = (pg) => pg.evaluate(() => {
 });
 
 async function part(b, site, P) {
+  const EX = `#s${P.steps.length}`, PRE = `#s${P.steps.length - 1}`;
   const OUT = path.resolve(__dirname, '../renders/triad-pairs', P.id);
   fs.mkdirSync(OUT, { recursive: true });
   const tagOf = (w) => (w === 390 ? '' : `-${w}`);
@@ -33,8 +34,9 @@ async function part(b, site, P) {
     const tag = tagOf(w);
     const pg = await open(b, site, P.id, { w, h, mobile: true });
     const steps = await pg.evaluate(() => document.querySelectorAll('nav[aria-label="Lesson steps"] button').length);
-    if (steps !== 6) F(`${P.id}: ${steps} steps`);
-    for (let s = 1; s <= 6; s++) {
+    if (steps !== P.steps.length) F(`${P.id}: ${steps} steps`);
+    for (let s = 1; s <= P.steps.length; s++) {
+      const kind = P.steps[s - 1];
       await go(pg, `#s${s}`);
       const n = (await state(pg)).beats;
       let top = null;
@@ -48,7 +50,7 @@ async function part(b, site, P) {
         top = st.boardTop;
         if (st.hearBottom > st.navTop) F(`${t}: Hear it (${st.hearBottom}) under the nav bar (${st.navTop})`);
         // Why's first beat is the parent scale in one position, all in ink; Build's last beat, Chords and Explore show the whole position in blue and orange.
-        const plain = s === 1 && bt === 0, box = plain || (s === 2 && bt === 2) || s === 5 || s === 6, climb = s === 4 && bt === n - 1;
+        const plain = kind === 'W' && bt === 0, box = plain || (kind === 'B' && bt === 2) || kind === 'C' || kind === 'E', climb = kind === 'P' && bt === n - 1;
         if (plain ? st.dots.some(f => f !== INK) : st.dots.some(f => f !== BLUE && f !== ORANGE)) F(`${t}: dot colours ${[...new Set(st.dots)]}`);
         if (box && st.dots.length < 12) F(`${t}: only ${st.dots.length} dots in the position`);
         if (!box && st.dots.length !== (climb ? 9 : 6)) F(`${t}: ${st.dots.length} dots`);
@@ -67,7 +69,7 @@ async function part(b, site, P) {
   for (const [w, h] of [[390, 700], [320, 640]]) {
     const tag = tagOf(w);
     await pg.setViewport({ width: w, height: h, isMobile: true, hasTouch: true });
-    await go(pg, '#s6');
+    await go(pg, EX);
     await settle(pg);
     const rows = await pg.$$eval('#drop-uses [aria-label="Pair"] button', bs => bs.map(x => x.getAttribute('data-pair')));
     if (ids.length === 1 ? rows.length : rows.join() !== ids.join()) F(`${P.id} explore${tag}: pairs ${rows}`);
@@ -100,7 +102,7 @@ async function part(b, site, P) {
   }
   // The Scale tab (first, and where Explore opens): the whole position in two colours; up the neck keeps it whole; a string set shows the two triads.
   await pg.setViewport({ width: 390, height: 700, isMobile: true, hasTouch: true });
-  await go(pg, '#s5'); await go(pg, '#s6'); await settle(pg);
+  await go(pg, PRE); await go(pg, EX); await settle(pg);
   {
     if (ids.length > 1) { await pg.click(`#drop-uses button[data-pair="${ids[0]}"]`); await settle(pg); }
     const sel = await pg.$eval('[aria-label="Strings"] button:first-child', b => b.getAttribute('aria-checked'));
@@ -116,7 +118,7 @@ async function part(b, site, P) {
   }
   if (P.n === 1) {
     // C + D starts at C xxx553 + D xxx775; one step down the neck is C xxx553 + D xxx232 (the D in second inversion, below the C).
-    await go(pg, '#s5'); await go(pg, '#s6'); await settle(pg);
+    await go(pg, PRE); await go(pg, EX); await settle(pg);
     await pg.click('[aria-label="Strings"] button:nth-child(5)'); await settle(pg);
     const at = () => pg.evaluate(() => [...document.querySelectorAll('#drop-board g[data-voice]')].map(g => `${g.getAttribute('data-s')}:${g.getAttribute('data-f')}`).sort().join(' '));
     if (await at() !== '3:5 3:7 4:5 4:7 5:3 5:5') F(`C + D starts at ${await at()}`);

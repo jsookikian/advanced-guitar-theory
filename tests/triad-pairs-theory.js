@@ -185,7 +185,9 @@ for (const k of KEYS) {
   const walk = T.allSpots(T.pairUse(A, T.PAIR_USES[0]), T.HOME_SET).map(x => `${x.a.frets.join('')}+${x.b.frets.join('')}`);
   eq(walk.slice(0, 4), ['553+232', '553+775', '988+775', '988+111010'], 'C + D: the walk up the top strings');
   const p = T.pairOf(A, T.HOME_PAIR);
-  eq(T.OVER.map(o => [...p.a.pcs, ...p.b.pcs].map(x => T.ivOver(o.labels, (A.pc + o.semis) % 12, x)).join(' ')), ['♭3 5 ♭7 11 13 R', '♭7 9 11 R 3 5', '♭13 R ♭3 ♭7 9 11', '♭5 ♭7 ♭9 ♭13 R ♭3'], 'A: C + D over the four chords of part 1');
+  // Part 1's Pairs step in A: each of G major's four pairs over the chord that wants the note it leaves out.
+  eq(T.PARTS[0].chords.map(([u, o]) => { const q = T.pairUse(A, u); return [...q.a.pcs, ...q.b.pcs].map(x => T.ivOver(o.labels, (A.pc + o.semis) % 12, x)).join(' '); }),
+    ['♭3 5 ♭7 11 13 R', '5 ♭7 9 13 R 3', '11 13 R 5 ♭7 9', '5 7 9 13 R 3'], 'A: part 1, C + D, A- + B-, G + A-, D + E- over A-7, D7, D7sus4, G∆7');
 }
 
 // 3. The key of A: C + D, the shapes the lesson describes.

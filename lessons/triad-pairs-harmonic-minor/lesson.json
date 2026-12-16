@@ -1,0 +1,29 @@
+{
+  "title": "Triad Pairs 3: Harmonic Minor",
+  "summary": "Harmonic minor puts two major triads a half step apart: E and F in A minor. Build the pair, then play the scale’s pairs over a minor ii–V–i, and see what changes in harmonic major.",
+  "series": {
+    "id": "triad-pairs",
+    "title": "Triad Pairs",
+    "part": 3,
+    "name": "Harmonic Minor"
+  },
+  "level": "Advanced",
+  "order": 5,
+  "helpful": [
+    {
+      "topic": "Triad Pairs 2: Melodic Minor",
+      "lesson": "triad-pairs-melodic-minor",
+      "why": "Part 2 brings in the augmented triad, which this part uses over the ii chord."
+    },
+    {
+      "topic": "the harmonic minor scale",
+      "why": "A minor scale with a major 7, the leading tone that makes a minor key’s V chord dominant."
+    }
+  ],
+  "card": {
+    "title": "Triad Pairs",
+    "subtitle": "Part 3, harmonic minor: two major triads a half step apart",
+    "triadPairs": true,
+    "part": 3
+  }
+}
