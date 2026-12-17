@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "grok/canvas";
 import type { CSSProperties, ChangeEvent, MouseEvent, PointerEvent, ReactNode } from "grok/canvas";
-import { pluck, playPhrase, playLine, stopAll, getMetronomeVolume, setMetronomeVolume, setInstrument, getLength, setLength, LENGTHS, INSTRUMENTS } from "../audio";
+import { pluck, playPhrase, playLine, stopAll, getMetronomeVolume, setMetronomeVolume, setInstrument, getLength, setLength, LENGTHS, INSTRUMENTS, startDrone, stopDrone } from "../audio";
 import type { InstrumentId, LengthId } from "../audio";
 import { SITE_ROOT } from "../site-root";
 import Tutorial from "../Tutorial";
@@ -104,7 +104,7 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
     { at: [LICK, 1], live: true, sel: "#drop-board", title: "Play in order", text: "The lit dots are this piece of the lick, numbered in playing order. Grey rings are scale notes the lick skips; dotted rings are where it lands on the next chord." },
     { at: [LICK, 1], live: true, sel: "#drop-walk", title: "One note at a time", text: "The arrows play the next or the last note and ring it on the board. Drag the slider to walk through the notes. Hear it then plays on from the ringed note." },
     { at: [LICK, 1], live: true, sel: "#drop-play", title: "Hear it", text: "Plays the piece in rhythm from the ringed note, each dot popping as it sounds. Loop keeps it going round until you stop it. Tempo sets the speed and Click the metronome's volume (0 is off). Space works too." },
-    { at: [LICK, 1], live: true, settings: true, sel: 'button[aria-label="Display settings"]', also: "#drop-settings", title: "Settings", text: "Left-handed, Sound, Note length, Show tutorial and Share image live here. Tap anywhere else to close it." },
+    { at: [LICK, 1], live: true, settings: true, sel: 'button[aria-label="Display settings"]', also: "#drop-settings", title: "Settings", text: "Left-handed, Sound, Note length, Drone, Show tutorial and Share image live here. Tap anywhere else to close it." },
     { at: [LICK, 1], sel: 'nav[aria-label="Lesson steps"]', title: "The steps", text: "Four steps. Tap any one to jump straight to it." },
     { at: [LICK, 1], sel: "#drop-nav", title: "Back and Continue", text: "Walk through the beats with Continue and Back. The left and right arrow keys work too." },
     { at: [SHAPES, 0], live: true, sel: "#drop-chunks", title: "Chunks", text: cfg.chunkTip ?? "Over the whole lick: the pickup, the beats of the first bar, and the bar it lands in. Tap one to play just that, or drag across to take a run; the arrow keys step through them, All first. The rest dims; Hear it, Loop and the note arrows stay inside it." },
@@ -130,6 +130,7 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
     const [tut, setTut] = useState<boolean>(false);
     const [sound, setSound] = useState<InstrumentId>("nylon");
     const [soundLen, setSoundLen] = useState<LengthId>(getLength());
+    const [droneOn, setDroneOn] = useState<boolean>(false);
     const [bpm, setBpmState] = useState<number>(savedTempo);
     const setBpm = (v: number): void => { setBpmState(v); try { window.localStorage.setItem(TEMPO_KEY, String(v)); } catch { /* private mode: it lasts until the page closes */ } };
     // Read by the playing line on every scheduling pass, so moving Tempo changes the speed while it plays.
@@ -319,6 +320,10 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
     };
     useEffect(() => { stopAll(); setPlaying(false); }, [card, beat, show, exShape, ver]);
     useEffect(() => { setCur(null); }, [card, beat, exShape, chunk, ver]);
+    // The drone is the first chord's root low down (A for A7(alt)); it outlives phrases and stops when the page goes.
+    const droneMidi = 36 + CHORDS[0].root;
+    const toggleDrone = (): void => { if (droneOn) { stopDrone(); setDroneOn(false); } else { startDrone(droneMidi); setDroneOn(true); } };
+    useEffect(() => () => stopDrone(), []);
     // Settings close on a tap anywhere else (not while the tutorial is showing them).
     useEffect(() => {
       if (!open || tut) return undefined;
@@ -575,6 +580,7 @@ export function makeLickLesson(cfg: LickConfig): () => ReactNode {
                   <select id="drop-length" aria-label="Sound length" value={soundLen} onChange={(e: ChangeEvent<HTMLSelectElement>) => { const id = e.target.value as LengthId; setSoundLen(id); setLength(id); }} style={selectStyle}>
                     {LENGTHS.map((l: { id: LengthId; label: string }) => <option key={l.id} value={l.id} style={{ color: INK, backgroundColor: PAGE }}>{`Note length: ${l.label}`}</option>)}
                   </select>
+                  <button type="button" className="drop-btn" id="drop-drone" aria-pressed={droneOn} style={btn(droneOn, false)} onClick={toggleDrone}>{droneOn ? `\u25a0 Drone on ${CHORDS[0].rootName}` : `\u25b6 Drone on ${CHORDS[0].rootName}`}</button>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, backgroundColor: PAGE }}>
                     <button type="button" className="drop-btn" id="drop-settings-tutorial" style={btn(false, false)} onClick={startTutorial}>Show tutorial</button>
                     <button type="button" className="drop-btn" id="drop-share" aria-label="Share this diagram as an image" style={btn(false, false)} onClick={sharePng}>Share image</button>
